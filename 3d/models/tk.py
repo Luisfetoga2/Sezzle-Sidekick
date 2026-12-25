@@ -141,8 +141,10 @@ def org(field, color, tris=1500, res=64, box_=None):
     """mesh a field. res = cells along the longest side"""
     if box_ is None:
         s = 40; g = np.linspace(-1.6, 1.6, 65); G = np.stack(np.meshgrid(g, g + 1.2, g, indexing='ij'), -1).reshape(-1, 3)
-        d = field(G); m = d < 0.062
-        lo, hi = G[m].min(0) - 0.06, G[m].max(0) + 0.06
+        d = field(G); m = d < 0.062; ok = m.any() and (np.abs(G[m][:, [0, 2]]).max() < 1.55) and G[m][:, 1].max() < 2.75 and G[m][:, 1].min() > -.35; pad = .06
+        if not ok:  # big or far away: look wider
+            g = np.linspace(-9, 9, 91); G = np.stack(np.meshgrid(g, g + 4, g, indexing='ij'), -1).reshape(-1, 3); d = field(G); m = d < .2; pad = .2
+        lo, hi = G[m].min(0) - pad, G[m].max(0) + pad
         # refine once
         gs = [np.linspace(lo[i], hi[i], 42) for i in range(3)]
         G = np.stack(np.meshgrid(*gs, indexing='ij'), -1).reshape(-1, 3); st = (hi - lo).max() / 41
@@ -213,6 +215,7 @@ def rbox(size, r=0.02, seg=2, color='#fff', at=(0, 0, 0), rot=None, base=False, 
 
 def lathe(prof, seg=24, color='#fff', at=(0, 0, 0), rot=None, sc=1.0, smooth_=True, arc=360):
     """prof: list of (r,y) bottom->top, outer surface; 'c' third item = crease here"""
+    if prof[0][0] < 1e-6 and prof[-1][0] > 1e-6 and prof[-1][1] <= prof[0][1]: prof = prof[::-1]  # disc drawn from its centre
     P = [(q[0], q[1]) for q in prof]; cre = [len(q) > 2 for q in prof]
     segs = []
     for i in range(len(P) - 1):

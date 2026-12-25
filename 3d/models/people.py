@@ -102,7 +102,7 @@ def owner():
     M.nodes[0]['extra'] = dict(h=1.34); return M
 
 def customer(v):
-    M = Model('cust%d' % v); hy = .96; WH = '#ffffff'
+    M = Model('cust%d' % v); hy = .925; WH = '#ffffff'
     tops = ('#7E9CC8', '#D98A76', '#8DB48E'); T = tops[v]
     M.node('torso', 'root', (0, .4, 0)); b = U(.06, cap((0, .30, 0), (0, .62, 0), .16, .115), ell((0, .64, 0), (.15, .07, .1)))
     M.add('torso', 'soft', org(I(.01, b, half((0, -1, 0), -.1)), paint(T, *([(lambda p: np.abs(p[:, 1] / .07 - np.round(p[:, 1] / .07)) * .07 - .012, '#F7EFE2', .003)] if v == 0 else [])), 3200, 72), org(U(.01, tor((0, .705, 0), .068, .022)), lite(T, .25), 500, 44))
@@ -118,7 +118,7 @@ def customer(v):
         if v == 0: ears.append(U(.02, ell((s * .155, hy + .16, -.01), (.07, .07, .042))))
         if v == 1: ears.append(U(.02, cap((s * .085, hy + .15, -.01), (s * .125, hy + .37, -.03), .048, .036)))
         if v == 2: sq = lambda f: (lambda p: f(p * V(1, 1, 1.6)) / 1.4); ears.append(sq(cap((s * .125, hy + .12, 0), (s * .165, hy + .255, -.01), .075, .016)))
-    M.add('skin', 'soft', org(U(.03, base, *ears), paint(WH, (mir(sph((.142, hy - .05, .135), .034)), '#FFAFA4', .022, .85), bottom=.06, y0=hy - .2, y1=hy), 4600, 84))
+    M.add('skin', 'soft', org(U(.03, base, *ears, cap((0, .68, 0), (0, .80, 0), .052)), paint(WH, (mir(sph((.142, hy - .05, .135), .034)), '#FFAFA4', .022, .85), bottom=.06, y0=hy - .2, y1=hy), 4600, 84))
     M.add('head', 'soft', org(mz, '#FFF6E8', 900, 48))
     for s in (-1, 1):
         if v == 0: q = ell((s * .155, hy + .165, .035), (.042, .042, .016))
