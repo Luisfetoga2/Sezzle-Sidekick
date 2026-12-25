@@ -10,6 +10,7 @@ import { initAudio, tickAudio, snd, audioState } from './audio.js';
 const $ = q => document.querySelector(q), W = window, O = {}; let quiet = 0;
 const wrapFn = (n, f) => { O[n] = W[n]; W[n] = f; };
 let last = null; const X = {}, scene = (k, C, ...a) => X[k] || (X[k] = new C(...a));
+DEFAULTS.homeStyle.rug = null; if (S.homeStyle.rug === undefined) { let r = null; try { r = (JSON.parse(lsGet(SAVE_KEY) || '{}').homeStyle || {}).rug || null; } catch (e) { } S.homeStyle.rug = r; } // the original save format has no rug slot
 const EXTRA = [ // new things to spend shifts on, all priced like the originals
   { id: 'flowers', name: 'Flower crown', price: 6, kind: 'pet' }, { id: 'partyhat', name: 'Party hat', price: 5, kind: 'pet' }, { id: 'shades', name: 'Sunny shades', price: 8, kind: 'pet' }, { id: 'cape', name: 'Hero cape', price: 10, kind: 'pet' }, { id: 'backpack', name: 'Tiny backpack', price: 12, kind: 'pet' },
   { id: 'wall_sky', name: 'Sky wall paint', price: 8, kind: 'wall' }, { id: 'wall_lavender', name: 'Lavender wall paint', price: 8, kind: 'wall' }, { id: 'wall_butter', name: 'Butter wall paint', price: 8, kind: 'wall' }, { id: 'floor_carpet', name: 'Peach carpet', price: 10, kind: 'floor' }, { id: 'floor_mint', name: 'Mint carpet', price: 10, kind: 'floor' },

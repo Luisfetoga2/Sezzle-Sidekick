@@ -103,3 +103,15 @@ body.three .cosart{width:54px; height:54px;}
 body.three .cosart img{border-radius:9px;}
 body.three .finetext:not(.paper *):not(.card *):not(.sheet *):not(#screen-ending *){background:rgba(255,253,246,.78); color:#5B4C6B; border-radius:12px; padding:6px 12px; width:fit-content; max-width:100%; margin:4px auto;}
 body.three #g-pows,body.three #game-pows{z-index:4;}
+/* payment success: paid markers and readable text over the scenery */
+.three #cp-sched{background:rgba(255,250,238,.86);border-radius:20px;padding:12px 6px 10px;box-shadow:0 4px 14px rgba(60,40,90,.12);box-sizing:border-box}
+.three #cp-sched .node>i{display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 auto 5px;border-radius:50%;border:3px solid #C9BCEB;background:#fff;box-sizing:border-box;font:800 15px/1 var(--rnd);color:#fff}
+.three #cp-sched .node.paid>i{border-color:#5B3EE6;background:linear-gradient(180deg,#8B6CFF,#5B3EE6)}
+.three #cp-sched .node.paid>i::after{content:"✓"}
+.three #cp-col>p{background:rgba(255,250,238,.82);border-radius:14px;padding:6px 14px;text-align:center}
+body.three #screen-ending .finetext{background:rgba(255,250,238,.82);border-radius:12px;padding:5px 12px;color:#5d5170!important;width:fit-content;max-width:100%;margin:6px auto}
+body.three .endcap + h2.title{text-align:center}
+body.three #screen-scooter .endcap ~ .finetext{color:#5d5170!important}
+body.three .abdial{top:calc(112px + env(safe-area-inset-top))}
+body.three #cf-items .btn{min-width:0;padding-left:6px;padding-right:6px}
+@media (max-height:480px){body.three .cust .order{padding:3px 6px;gap:2px;min-height:28px} body.three .cust .order .oi{width:20px;height:20px} body.three .cust .order .oi img{width:20px!important;height:20px!important} body.three #cf-items .btn{min-height:56px}}

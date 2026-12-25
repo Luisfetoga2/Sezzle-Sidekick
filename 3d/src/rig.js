@@ -27,7 +27,7 @@ export class Pet {
     this.cos = k; const P = this.p, on = { cos_bow: k === 'bow', cos_bandana: k === 'bandana', cos_cap: k === 'outfit', cos_necker: k === 'outfit', cos_shirt: k === 'outfit', cos_flowers: k === 'flowers', cos_party: k === 'partyhat', cos_shades: k === 'shades', cos_cape: k === 'cape', cos_pack: k === 'backpack', collar: !['bandana', 'outfit', 'cape'].includes(k), orange: !['outfit', 'bow', 'flowers', 'partyhat'].includes(k) };
     for (const n in on) if (P[n]) P[n].visible = on[n]; return this;
   }
-  play(name, dur) { const D = { react: .6, cel: 1.3, chomp: .5, catch: .45, nuzzle: 1.4, play: 1.2 }; this.act = { n: name, t: 0, d: dur || D[name] || .8 }; return this; }
+  play(name, dur) { const D = { react: .6, cel: 1.3, chomp: .5, catch: .45, nuzzle: 1.4, play: 1.2, eat: 2.2 }; this.act = { n: name, t: 0, d: dur || D[name] || .8 }; return this; }
   lookAt(yaw, pitch = 0) { this.look.yaw = clamp(yaw, -.9, .9); this.look.pitch = clamp(pitch, -.6, .5); return this; }
   pose(o) { if (o.mode) { this.mode = o.mode; for (const k in this.w) this.w[k] = k === o.mode ? 1 : 0; } if (o.cos) this.setCos(o.cos); if (o.act) { this.play(o.act); this.act.t = (o.at ?? .5) * this.act.d; } this.time = o.time ?? 1; this.phase = o.phase ?? .8; this.update(0); }
   update(dt) {
@@ -35,7 +35,7 @@ export class Pet {
     for (const m in W) W[m] = damp(W[m], this.mode === m ? 1 : 0, 9, dt);
     const L = this.look; L.y = damp(L.y, L.yaw, 6, dt); L.p = damp(L.p, L.pitch, 6, dt);
     const sp = this.sp, slow = sp === 'turtle' ? .75 : sp === 'capybara' ? .85 : 1; this.phase += dt * 11 * this.speed * slow;
-    let hop = 0, spin = 0, tilt = 0, sq = 1, sway = 0, headUp = 0, eyes = this.blink.step(dt), a = this.act, tongue = 1;
+    let hop = 0, spin = 0, tilt = 0, sq = 1, sway = 0, headUp = 0, dip = 0, eyes = this.blink.step(dt), a = this.act, tongue = 1;
     if (a) {
       a.t += dt; const u = clamp(a.t / a.d, 0, 1);
       if (a.n === 'react' || a.n === 'catch') { hop = bump(u) * .16; sq = 1 + .10 * S(u * PI * 2); headUp = bump(u) * .25; }
@@ -48,6 +48,7 @@ export class Pet {
         if (flags.rm) { hop *= .3; spin = 0; sway *= .4; }
         eyes = Math.min(eyes, 1 - .75 * bump(u));
       } else if (a.n === 'chomp') headUp = -.7 * bump(u);
+      else if (a.n === 'eat') { const e = ease(clamp(a.t / .3, 0, 1)) * ease(clamp((a.d - a.t) / .35, 0, 1)); headUp = e * ((sp === 'turtle' ? -.62 : -1.02) - .16 * S(a.t * 15)); tilt = e * (sp === 'snake' ? 0 : sp === 'turtle' ? .22 : .66); dip = e * (sp === 'turtle' ? 0 : .055); eyes = Math.min(eyes, 1 - .6 * e); }
       else if (a.n === 'nuzzle') { headUp = .15 * bump(u); sway = S(u * PI * 3) * .06; eyes = Math.min(eyes, .15 + .85 * (1 - bump(u * 1.1))); }
       else if (a.n === 'play') { tilt = .32 * bump(u); hop = Math.abs(S(u * PI * 3)) * .05; }
       if (u >= 1) this.act = null;
@@ -58,7 +59,7 @@ export class Pet {
     lids(P, eyes, a && (a.n === 'cel' || a.n === 'nuzzle' || a.n === 'react') && sl < .5);
     if (sp === 'snake') { this.snake(t, wk, sl, headUp, k); return; }
     const R = this.rest, H = this.hip, ph = this.phase, bounce = Math.abs(S(ph)) * .022 * wk, low = Math.max(0, H.y - (sp === 'turtle' ? .145 : .165));
-    this.spine.position.set(0, H.y + bounce - sit * (H.y * .40) - Math.max(sl, 0) * low, H.z); this.spine.rotation.x = -sit * .52 + tilt * .9 + wk * S(ph * 2) * .025;
+    this.spine.position.set(0, H.y + bounce - dip - sit * (H.y * .40) - Math.max(sl, 0) * low, H.z); this.spine.rotation.x = -sit * .52 + tilt * .9 + wk * S(ph * 2) * .025;
     P.body.scale.set(1, 1 + .018 * br * (1 + sl), 1); P.body.position.copy(R.body);
     const sw = wk * (sp === 'turtle' ? .45 : .62) * k, leg = (n, p) => { P[n].rotation.set(S(ph + p) * sw, 0, 0); P[n].position.copy(R[n]); P[n].position.y += Math.max(0, C(ph + p)) * .025 * wk; };
     leg('legFL', 0); leg('legBR', .35); leg('legFR', PI); leg('legBL', PI + .35);
@@ -103,7 +104,7 @@ class SnakeTube { // body swept along a curve every frame, painted once
     for (let i = 0; i < N; i++) { // blend between a coil and a slither
       const u = i / (N - 1); let x, y, z; const cu = Math.min(1, u / .74);
       const an = -2.3 + cu * PI * 2 * 1.92, r = .30 - .125 * cu; x = S(an) * r; z = C(an) * r - .02; y = .072 + ease(clamp((cu - .42) / .3, 0, 1)) * .125 + br * cu; if (u < .06) y = .035;
-      if (u > .74) { const v = (u - .74) / .26, h = (1 - sl) * (.33 + up * .12) + .06 * sl; const ex = S(-2.3 + PI * 3.84) * .175, ez = C(-2.3 + PI * 3.84) * .175 - .02; x = ex * (1 - ease(v)) + sway * v; y = .197 + h * (v * .55 + .45 * ease(v)); z = ez * (1 - ease(v)) + (-.10 * S(v * PI) + .03 * v * v + sl * .22 * v); }
+      if (u > .74) { const v = (u - .74) / .26, l = Math.max(0, -up - .3), h = (1 - sl) * (.33 + up * .12 - l * .24) + .06 * sl; const ex = S(-2.3 + PI * 3.84) * .175, ez = C(-2.3 + PI * 3.84) * .175 - .02; x = ex * (1 - ease(v)) + sway * v; y = .197 + h * (v * .55 + .45 * ease(v)); z = ez * (1 - ease(v)) + (-.10 * S(v * PI) + .03 * v * v + sl * .22 * v + l * .46 * v * v); }
       if (wk > .01) { const zz = (u - 1) * 1.15 + .42, w2 = S(u * 11 - ph * .75) * .105 * (1 - Math.pow(u, 6)) * (.5 + u * .5); let yy = .072 - (1 - u) * .025; if (u > .84) { const v = (u - .84) / .16; yy += ease(v) * .25; } x += (w2 - x) * wk; y += (yy - y) * wk; z += (zz - z) * wk; }
       this.pts[i].set(x, y, z);
     }

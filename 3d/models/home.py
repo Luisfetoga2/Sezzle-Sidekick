@@ -64,7 +64,7 @@ def room():
         for j in range(11):
             tl.append(rbox((.424, .02, .424), .008, 1, '#FFF8EA' if (i + j) % 2 else '#8FB9B0' if 0 else '#D3B78C', (-X + .215 + i * .43, -.02, ZB + .215 + j * .43), base=True, div=(2, 1, 2)))
     fl.append(model('floor_checker', ('@floor', 'gloss', tl + [grid(2 * X, ZF - ZB, 2, 2, '#b6a184', (0, -.012, .35))]), floor=None))
-    pile = lambda P, N: np.tile(hx('#ffffff'), (len(P), 1)) * (1 + .035 * np.sin(P[:, 0] * 37 + np.sin(P[:, 2] * 23) * 2) * np.sin(P[:, 2] * 41 + np.sin(P[:, 0] * 19) * 2))[:, None]
+    pile = lambda P, N: np.tile(hx('#ffffff'), (len(P), 1)) * (1 + .035 * np.sin(P[:, 0] * 37 + np.sin(P[:, 2] * 23) * 2) * np.sin(P[:, 2] * 41 + np.sin(P[:, 0] * 19) * 2) + .060 * np.tanh(7 * np.sin(P[:, 0] * np.pi / .43)))[:, None]
     fl.append(model('floor_carpet', ('@floor', 'soft', [grid(2 * X, ZF - ZB, 96, 104, pile, (0, -.004, .35), hf=lambda x, z: .004 * np.sin(x * 37) * np.sin(z * 41))]), floor=None))
     return [shell_, win, view, door, *fl]
 def legs(w, d, h, r=.024, c=W2, splay=.04, tip='#7A4E2C'): return [tube([(sx * (w + splay), 0, sz * (d + splay)), (sx * (w + splay * .85), h * .16, sz * (d + splay * .85)), (sx * w, h, sz * d)], [r * .72, r * .78, r], 12, paint(c, (lambda p: p[:, 1] - h * .15, tip, .004)), 8) for sx in (-1, 1) for sz in (-1, 1)]

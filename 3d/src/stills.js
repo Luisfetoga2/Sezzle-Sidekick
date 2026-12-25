@@ -52,7 +52,7 @@ export function cosArt(id, ctxsp) {
   if (id === 'plant') return im(solo('C-plant', 46, 46, g => { add(g, 'plant_big'); g.add(blob(.9, .8, .3)); })); if (id === 'toycolor') return im(solo('C-toy' + sp + toyHex(sp), 46, 46, g => { const m = add(g, 'toy_' + sp); if (m.parts.tint) tintNode(m.parts.tint, toyHex(sp)); }));
   if (id.startsWith('rug_')) return im(solo('C-' + id, 46, 46, g => add(g, id), { yaw: .2, pitch: .8 }));
   const W = { wall_sage: '#BFD0B4', wall_blush: '#EFC9BF', wall_sky: '#BBD9EC', wall_lavender: '#D3C5EF', wall_butter: '#FBE3A0' }; if (W[id]) return im(wallpic(id, W[id]));
-  const F = { floor_walnut: ['floor_wood', '#9C6A45'], floor_checker: ['floor_checker'], floor_carpet: ['floor_carpet', '#F0CFC2'], floor_mint: ['floor_carpet', '#BFE0CF'] }; if (F[id]) return im(wallpic(id, '#F2DFC2', ...F[id])); return '';
+  const F = { floor_walnut: ['floor_wood', '#9C6A45'], floor_checker: ['floor_checker'], floor_carpet: ['floor_carpet', '#EDC4B4'], floor_mint: ['floor_carpet', '#B2D9C6'] }; if (F[id]) return im(wallpic(id, '#F2DFC2', ...F[id])); return '';
 }
 export function bestFriends() { // the closing polaroid
   const sp = S.pet.species || 'dog', c = S.pet.cosmetic; return snap('best' + sp + c, 280, 224, () => { const st = lite({ cast: true, sun: 2.4 }); st.shadowBox(3.6, [0, .6, 0]); const s = st.scene; grassy(s, '#A4D48C'); add(s, 'hills', 0, 0, -9); add(s, 'tree_a', -2.0, 0, -1.5, 0, 1.25); add(s, 'tree_b', 2.2, 0, -2.4); add(s, 'bush_b', 1.75, 0, -1.0); add(s, 'flowers_a', -1.15, 0, .75); add(s, 'flowers_b', 1.35, 0, .55); add(s, 'flowers_a', 2.1, 0, .2); add(s, 'cloud_a', 1.4, 2.6, -8); add(s, 'cloud_b', -1.2, 3.1, -9);

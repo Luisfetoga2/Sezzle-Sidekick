@@ -17,7 +17,7 @@ export function boot3D(app) {
 }
 export function resize() {
   const r = E.app.getBoundingClientRect(); E.W = Math.max(2, Math.round(r.width)); E.H = Math.max(2, Math.round(r.height));
-  E.dpr = Math.min(devicePixelRatio || 1, E.maxDpr, [2, 1.6, 1.25, 1][E.level]); renderer.setPixelRatio(E.dpr); renderer.setSize(E.W, E.H, false); E.cv.style.width = E.W + 'px'; E.cv.style.height = E.H + 'px';
+  E.r = renderer; E.dpr = Math.min(devicePixelRatio || 1, E.maxDpr, [2, 1.6, 1.25, 1][E.level]); renderer.setPixelRatio(E.dpr); renderer.setSize(E.W, E.H, false); E.cv.style.width = E.W + 'px'; E.cv.style.height = E.H + 'px';
   fade.width = Math.round(E.W * Math.min(E.dpr, 1.5)); fade.height = Math.round(E.H * Math.min(E.dpr, 1.5)); if (E.scene && E.scene.layout) E.scene.layout();
 }
 export const rectOf = el => { const a = E.app.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - a.left, y: r.top - a.top, w: Math.max(1, r.width), h: Math.max(1, r.height) }; };
