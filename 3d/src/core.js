@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 export let renderer = null, envTex = null;
 export function initRenderer(canvas) {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: true, premultipliedAlpha: true });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -18,6 +18,7 @@ function studioEnv() { // soft-box studio, gives vinyl its highlights without sh
   box(9, 7, -7, 9, 7, '#fff4e2', 5.5); box(5, 8, 11, 5, 3, '#f1ecff', 2.6); box(12, 4, 0, 6, -13, '#fff1dd', 2.2);
   const pm = new THREE.PMREMGenerator(renderer), t = pm.fromScene(s, .035).texture; pm.dispose(); return t;
 }
+export const q = { shadow: 1536 };
 export class Stage { // one 3D set: scene + camera + sun + sky light
   constructor(o = {}) {
     this.scene = new THREE.Scene(); this.scene.environment = envTex; this.scene.environmentIntensity = o.env ?? .55;
@@ -25,7 +26,7 @@ export class Stage { // one 3D set: scene + camera + sun + sky light
     this.hemi = new THREE.HemisphereLight(o.sky || '#fff7ee', o.ground || '#c9a58d', o.hemi ?? 1.25); this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(o.sunColor || '#fff0d8', o.sun ?? 2.1); const L = o.sunPos || [-3, 7, 5]; this.sunDir = new THREE.Vector3(...L);
     this.sun.position.set(...L); this.scene.add(this.sun, this.sun.target);
-    this.sun.castShadow = true; const sh = this.sun.shadow; sh.mapSize.set(o.shadow || 1536, o.shadow || 1536); sh.bias = -.0004; sh.normalBias = .022; sh.radius = o.soft ?? 5;
+    this.sun.castShadow = true; const sh = this.sun.shadow; sh.mapSize.set(o.shadow || q.shadow, o.shadow || q.shadow); sh.bias = -.0004; sh.normalBias = .022; sh.radius = o.soft ?? 5;
     this.shadowBox(o.box ?? 4, o.at || [0, 0, 0]);
     this.t = 0;
   }

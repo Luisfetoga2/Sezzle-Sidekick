@@ -64,5 +64,6 @@ def build():
     m = model('shelter', ('matte', wl), ('vinyl', low + trim + co + till + a + b + st + sg + rm + fr + hl + pool + pen), ('soft', bun + sn[2:] + ct + [bed, cs] + rug + tt[1:]), ('wood', fl + sh + [sn[1]] + pt), ('grass', [sn[0], tt[0]]), ('glow', [ball(.032, '#FFE0A0', (-1.447, y2 + .505, -.268), None, 12, 8)]), dist=.6)
     g = model('shelter_glass', ('glass', gl), floor=None)
     w = Model('shelter_water'); w.add('root', 'water', *wt); w._bake = (None, .2)
-    return _f([m, g]) + [w]
+    ap = model('shelter_apron', ('wood', planks(-X, X, ZF, ZF + 4.5, .36, '#DDB27C', seed=8)), floor=None)
+    return _f([m, g, ap]) + [w]
 if __name__ == '__main__': pack(build(), sys.argv[1])

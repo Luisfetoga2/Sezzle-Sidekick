@@ -1,0 +1,102 @@
+/* ---------- 3D view ---------- */
+#gl3d,#gl3dfade{position:absolute; inset:0; width:100%; height:100%; z-index:0; display:none; pointer-events:none;}
+body.three #gl3d,body.three #gl3dfade{display:block;}
+#gl3dfade{opacity:0;}
+#s3load{position:absolute; inset:0; z-index:90; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:linear-gradient(#6C4CF5,#A77BE8 55%,#FFB98A); color:#fff; font-weight:800; transition:opacity .45s;}
+#s3load.off{opacity:0; pointer-events:none;}
+#s3load i{width:58px; height:58px; border-radius:50%; background:radial-gradient(circle at 34% 30%,#FFD9D4,#F28B82 58%,#D96C63); animation:s3b .62s cubic-bezier(.3,0,.7,1) infinite alternate;}
+@keyframes s3b{from{transform:translateY(16px) scale(1.12,.88)}to{transform:translateY(-34px)}}
+body.three #app{background:#E9CFA6;}
+body.three #app::after{display:none;}
+body.three .screen{background:none !important; transition:opacity .3s ease, visibility 0s linear .3s;}
+canvas.s3{display:block; max-width:none; pointer-events:none;}
+img.s3i{display:block; object-fit:contain; -webkit-user-drag:none; pointer-events:none;}
+.s3photo{display:block; background:#FDFAF2; padding:5.5% 5.5% 14%; border-radius:4px; pointer-events:none;}
+.s3photo img{display:block; width:100%; height:100%; object-fit:cover; border-radius:2px;}
+body.three{--ser:"Fredoka",ui-rounded,system-ui,sans-serif; --rnd:"Nunito",ui-rounded,system-ui,sans-serif; font-family:"Nunito",ui-rounded,system-ui,-apple-system,sans-serif;}
+body.three :is(h1,h2,h3,.title,.ti-title,.gtitle){font-weight:600; letter-spacing:.1px;}
+body.three .ti-title{font-weight:700; line-height:.98;}
+body.three #op-hint{font-style:normal; font-weight:500;}
+/* title */
+body.three :is(.ti-sky,.ti-rays,.ti-clouds,.ti-bunting,.ti-hill,#ti-scene){display:none !important;}
+body.three .ti-card{top:41%;}
+body.three .ti-foot{color:#4b3a1e; text-shadow:0 1px 0 rgba(255,255,255,.55);}
+/* opening */
+body.three #op-room{background:none;}
+body.three #op-room > :not(#op-flyer):not(#op-hint):not(#btn-go){display:none !important;}
+body.three #op-room::before,body.three #op-room::after{display:none !important;}
+body.three #op-flyer{opacity:0 !important; pointer-events:none; right:7%; bottom:19%; animation:none;}
+body.three #op-flyer.boing{opacity:1 !important; pointer-events:auto; transition:opacity .35s; animation:boing .5s !important;}
+body.three #btn-go{width:calc(100% - 32px);}
+body.three #op-hint{bottom:auto; top:calc(9% + env(safe-area-inset-top)); z-index:5;}
+/* shelter */
+body.three #screen-shop :is(.shopwall,.shopfloor,.shoplight,.bunting,.shoprug,.terrarium,.cattree,.tankstand,.tank,.heatlamp,.shelf,.shelfitem,.pawframe,.dogpen,.pool,#shop-owner,#shop-char){display:none !important;}
+body.three #screen-shop .counter{position:absolute; visibility:hidden; pointer-events:none;}
+body.three .animal-spot{justify-content:flex-end; padding:0; background:none; transform:none !important; animation:none !important;}
+body.three .animal-spot .alabel{margin:0; font-size:12px; padding:4px 11px; box-shadow:0 3px 8px rgba(51,32,71,.25);}
+body.three #shop-title{display:none;}
+body.three #shop-spots{transition:opacity .3s;}
+body.three #screen-shop:has(#shop-petclone:not(.hidden)) #shop-spots{opacity:0; pointer-events:none;}
+body.three #kit-reveal{background:radial-gradient(circle at 50% 46%,rgba(255,248,230,.97),rgba(255,232,190,.96));}
+body.three .kit-shape{width:88px; height:66px;}
+body.three #kit-stage{margin-bottom:34px;}
+body.three .kit-shape img{width:100%; height:100%;}
+body.three #kit-pet.react{animation:none;}
+/* home */
+body.three #home-room{background:none !important;}
+body.three #home-room::before,body.three #home-room::after{display:none !important;}
+body.three #home-room > :is(.wall,.floor,.lightpool,.win,.door,.garland,.lampy,.chair,.table,.rug,.photoframe,.wallcal,.plantpot,.wallprint,.scootspot,.motes,.glowlayer,.glint){display:none !important;}
+body.three #home-room .kitcorner{opacity:1;}
+body.three #home-room .kitcorner .kc{background:none !important; animation:none !important; filter:none; transform:none;}
+body.three #home-room .hs{border-radius:22px;}
+body.three #home-pet{left:var(--px) !important; bottom:var(--pb) !important; width:var(--pw); height:var(--ph); transition:none !important; animation:none !important; transform:none !important;}
+body.three #hp-art{display:none;}
+body.three #home-petname{top:-26px;}
+body.three #coach-pet{top:-58px !important;}
+body.three .homebottom{background:linear-gradient(rgba(255,240,214,0),rgba(255,240,214,.92) 46%);}
+body.three #trip-flyer,body.three #trip-frame{background:none !important; border:0 !important; box-shadow:none !important; transform:none !important; clip-path:none !important; animation:none !important; aspect-ratio:auto;}
+body.three #trip-flyer > *,body.three #trip-frame > *{display:none;}
+body.three #trip-flyer::before,body.three #trip-flyer::after,body.three #trip-frame::before,body.three #trip-frame::after{display:none;}
+/* Maple Row */
+body.three .citysky{display:none;}
+#city-tap{display:none;}
+body.three #city-tap{display:block; position:absolute; left:0; right:0; top:0; height:42%; z-index:1; cursor:pointer;}
+body.three .cityhead{pointer-events:none; background:linear-gradient(rgba(60,120,180,.0),rgba(60,120,180,0));}
+body.three .cityhead > *{pointer-events:auto;}
+body.three .cityhead h2{font-size:21px; color:#fff; text-shadow:0 2px 8px rgba(40,30,70,.55),0 0 2px rgba(40,30,70,.5);}
+body.three #city-list{margin-top:clamp(110px,27vh,250px); border-radius:24px 24px 0 0; background:linear-gradient(#FFF6E4,#F9E7CB); box-shadow:0 -8px 22px rgba(70,40,60,.20); padding-top:12px;}
+body.three .loc .locart img{width:100%; height:100%; object-fit:cover;}
+.nudge3{animation:nudge3 .5s;}
+@keyframes nudge3{30%{transform:scale(1.03)}60%{transform:scale(.99)}}
+/* shifts */
+body.three #screen-game .gamehud,body.three #screen-cafe .gamehud{position:relative; z-index:3; background:rgba(255,248,234,.94);}
+body.three #gamewrap{background:none !important;}
+body.three #game-canvas{background:none !important; position:relative; z-index:1;}
+body.three #delivery-controls{position:relative; z-index:3; background:rgba(255,248,234,.94);}
+body.three #cafe-stage{background:none !important;}
+body.three #cafe-stage > :is(.cafewall,.menuboard,.pendant,.cupshelf,.cafecounter){display:none !important;}
+body.three #cafe-stage::before,body.three #cafe-stage::after{display:none;}
+body.three #cf-pet > *{display:none;}
+body.three .cust{filter:none; pointer-events:none; animation:none !important; transform:none !important; justify-content:flex-end; height:auto;}
+body.three .custface{display:none;}
+body.three .cust .order{padding:5px 8px; gap:3px; border-radius:16px; position:relative; margin-bottom:0; order:1;}
+body.three .cust .order::after{content:""; position:absolute; left:50%; bottom:-6px; width:12px; height:12px; margin-left:-6px; background:#fff; transform:rotate(45deg); border-radius:0 0 4px 0;}
+body.three .cust .pbar{order:2; margin-top:9px; width:58px; height:8px; box-shadow:0 0 0 2px rgba(255,255,255,.85);}
+body.three .cust .order .itm{width:30px; height:30px;}
+body.three #cf-items{position:relative; z-index:3; background:rgba(255,244,224,.96);}
+body.three #cf-items .itm{width:52px; height:52px; margin:-6px 0 -4px;}
+body.three #cf-bell{background:none !important; box-shadow:none !important; border:0 !important; animation:none !important;}
+body.three #cf-bell svg{display:none;}
+/* cards over the soft backdrop */
+body.three #screen-ending .endbg,body.three .endbg{display:none;}
+body.three #scoot-arrive{background:radial-gradient(circle at 50% 38%,rgba(255,246,222,.72),rgba(239,216,170,.86));}
+body.three #tb-officer,body.three #res-pet{display:flex; justify-content:center;}
+body.three .polaroid .snap > span{display:none;}
+.s3best{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+body.three :is(#plane-scene,#trip-scene){background:none !important; filter:none !important; box-shadow:0 0 0 4px rgba(255,253,246,.9),0 12px 30px rgba(50,30,70,.28);}
+body.three #plane-scene > :not(.pl-cap){display:none !important;}
+body.three #plane-scene .pl-cap{color:#fff; text-shadow:0 2px 8px rgba(30,20,60,.7); font-size:18px;}
+body.three #trip-scene > :is(.tbg,.fx-sun,.fx-stars,.fx-bags,.fx-key,.fx-ball,.fx-picnic,.tchar){display:none !important;}
+body.three #trip-scene .tpet > *{display:none;}
+body.three .cosart{width:54px; height:54px;}
+body.three .cosart img{border-radius:9px;}
