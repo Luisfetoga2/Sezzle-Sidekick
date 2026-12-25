@@ -13,7 +13,7 @@ Both share the same saved game in the same browser. If a device cannot show 3D, 
 
 ## How the 3D version is made
 
-All rules, prices, payments, scoring and story text come from `index-2d.html`. The 3D layer in `3d/src` sits on top of it and replaces only what is drawn and heard, so a change to the game logic belongs in `index-2d.html`, followed by a rebuild.
+All prices, payments, scoring, story text and base game rules come from `index-2d.html`. The 3D layer in `3d/src` sits on top of it and replaces only what is drawn and heard, so a change to the game logic belongs in `index-2d.html`, followed by a rebuild.
 
 | Folder | Contents |
 | --- | --- |
@@ -21,6 +21,12 @@ All rules, prices, payments, scoring and story text come from `index-2d.html`. T
 | `3d/models` | Python scripts that model every object. Blender (`bpy`) handles lettering and outlines. |
 | `3d/assets` | The generated model packs |
 | `3d/audio` | Scripts that compose the soundtrack and mix the effects, plus source recordings and results |
+
+### Adaptive shifts
+
+`3d/src/difficulty.js` makes the three shifts speed up for players who do well. Clean play raises the level (1 to 5), mistakes lower it, and level 1 is exactly the original difficulty. Each job remembers its level between shifts. Pay limits and story pay are unchanged, the Quick Shift never speeds up, and Settings has a switch to turn it off. The numbers to tune are in `FEEL` at the top of the file.
+
+`3d/src/guards.js` holds fixes for rare freezes and timing slips in the original shifts.
 
 Additions beyond the 2D game: 17 extra shop items for the pet and the room, bought with the same wallet as the original ones.
 

@@ -115,3 +115,8 @@ body.three #screen-scooter .endcap ~ .finetext{color:#5d5170!important}
 body.three .abdial{top:calc(112px + env(safe-area-inset-top))}
 body.three #cf-items .btn{min-width:0;padding-left:6px;padding-right:6px}
 @media (max-height:480px){body.three .cust .order{padding:3px 6px;gap:2px;min-height:28px} body.three .cust .order .oi{width:20px;height:20px} body.three .cust .order .oi img{width:20px!important;height:20px!important} body.three #cf-items .btn{min-height:56px}}
+
+.lvl{position:absolute; left:10px; top:8px; z-index:4; pointer-events:none; padding:4px 9px 5px; border-radius:12px; background:rgba(255,248,234,.92); color:#3A2757; font-weight:800; font-size:11.5px; line-height:1.15; box-shadow:0 2px 8px rgba(58,39,87,.18);}
+.lvl i{display:flex; gap:3px; margin-top:3px;} .lvl b{flex:1; min-width:7px; height:4px; border-radius:3px; background:rgba(58,39,87,.18);} .lvl b.on{background:#6C4CF5;}
+.lvl.up{animation:lvlup .6s cubic-bezier(.3,1.6,.5,1);} @keyframes lvlup{0%{transform:scale(1);}35%{transform:scale(1.28);}100%{transform:scale(1);}} body.rm .lvl.up{animation:none;}
+.setnote{display:block; font-size:11.5px; font-weight:600; opacity:.7;} .lvlchip{background:#E9E2FF; color:#4B31C4;}
