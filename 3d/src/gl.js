@@ -41,6 +41,10 @@ export function place(el, box, host, pad = 0, min = 0) { // pin an html element 
 }
 // ---- soft contact shadow, gradients, canvases as textures
 let blobT = null;
+let glowT; export function glow(hex, w, op = .75) { // soft additive light
+  if (!glowT) { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'), r = g.createRadialGradient(48, 48, 2, 48, 48, 47); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(.35, 'rgba(255,255,255,.38)'); r.addColorStop(.7, 'rgba(255,255,255,.10)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 96, 96); glowT = new THREE.CanvasTexture(c); }
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.MeshBasicMaterial({ map: glowT, color: hex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false, opacity: op }));
+}
 export function blob(w = .6, d = w, k = .34) {
   if (!blobT) { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'), r = g.createRadialGradient(48, 48, 4, 48, 48, 47); r.addColorStop(0, 'rgba(58,28,44,1)'); r.addColorStop(.45, 'rgba(58,28,44,.62)'); r.addColorStop(1, 'rgba(58,28,44,0)'); g.fillStyle = r; g.fillRect(0, 0, 96, 96); blobT = new THREE.CanvasTexture(c); blobT.colorSpace = THREE.SRGBColorSpace; }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobT, transparent: true, depthWrite: false, opacity: k, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.rotation.x = -Math.PI / 2; m.scale.set(w, d, 1); m.position.y = .006; m.renderOrder = 1; m.userData.blob = true; return m;
@@ -56,7 +60,7 @@ export function ground(hex, w = 60, d = 60, o = {}) { const g = dress(new THREE.
 const slots = new WeakMap(), makers = {}; export const slotMaker = (k, fn) => { makers[k] = fn; };
 export const forget = cv => slots.delete(cv); export const slotOf = cv => slots.get(cv);
 function shoot(st, w, h, ctx, cw, ch, bg) {
-  const c = st.cam; c.aspect = w / h; if (c.view) c.clearViewOffset(); c.updateProjectionMatrix(); renderer.setScissorTest(true); renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setClearColor(0, 0); st.scene.background = bg || null; renderer.render(st.scene, c);
+  const c = st.cam; c.aspect = w / h; if (c.view) c.clearViewOffset(); c.updateProjectionMatrix(); renderer.setScissorTest(true); renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.setClearColor(0, 0); const keep = st.scene.background; if (bg) st.scene.background = bg; renderer.render(st.scene, c); st.scene.background = keep;
   const pw = Math.round(w * E.dpr), ph = Math.round(h * E.dpr); ctx.clearRect(0, 0, cw, ch); ctx.drawImage(E.cv, 0, E.cv.height - ph, pw, ph, 0, 0, cw, ch); renderer.setScissorTest(false);
 }
 let turn = 0;

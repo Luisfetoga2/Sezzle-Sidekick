@@ -51,8 +51,8 @@ body.three #home-room .kitcorner .kc{background:none !important; animation:none 
 body.three #home-room .hs{border-radius:22px;}
 body.three #home-pet{left:var(--px) !important; bottom:var(--pb) !important; width:var(--pw); height:var(--ph); transition:none !important; animation:none !important; transform:none !important;}
 body.three #hp-art{display:none;}
-body.three #home-petname{top:-26px;}
-body.three #coach-pet{top:-58px !important;}
+body.three #home-petname{top:-34px;}
+body.three #coach-pet{top:-66px !important;}
 body.three .homebottom{background:linear-gradient(rgba(255,240,214,0),rgba(255,240,214,.92) 46%);}
 body.three #trip-flyer,body.three #trip-frame{background:none !important; border:0 !important; box-shadow:none !important; transform:none !important; clip-path:none !important; animation:none !important; aspect-ratio:auto;}
 body.three #trip-flyer > *,body.three #trip-frame > *{display:none;}
@@ -88,6 +88,7 @@ body.three #cf-items .itm{width:52px; height:52px; margin:-6px 0 -4px;}
 body.three #cf-bell{background:none !important; box-shadow:none !important; border:0 !important; animation:none !important;}
 body.three #cf-bell svg{display:none;}
 /* cards over the soft backdrop */
+body.three .screen.padded > :is(p,.fine,.disc,.small),body.three .finetxt{text-shadow:0 1px 0 rgba(255,255,255,.6);}
 body.three #screen-ending .endbg,body.three .endbg{display:none;}
 body.three #scoot-arrive{background:radial-gradient(circle at 50% 38%,rgba(255,246,222,.72),rgba(239,216,170,.86));}
 body.three #tb-officer,body.three #res-pet{display:flex; justify-content:center;}
@@ -100,3 +101,5 @@ body.three #trip-scene > :is(.tbg,.fx-sun,.fx-stars,.fx-bags,.fx-key,.fx-ball,.f
 body.three #trip-scene .tpet > *{display:none;}
 body.three .cosart{width:54px; height:54px;}
 body.three .cosart img{border-radius:9px;}
+body.three .finetext:not(.paper *):not(.card *):not(.sheet *):not(#screen-ending *){background:rgba(255,253,246,.78); color:#5B4C6B; border-radius:12px; padding:6px 12px; width:fit-content; max-width:100%; margin:4px auto;}
+body.three #g-pows,body.three #game-pows{z-index:4;}

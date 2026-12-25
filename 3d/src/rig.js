@@ -7,6 +7,7 @@ const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), clamp = (x,
 const ease = t => t * t * (3 - 2 * t), bump = t => S(PI * clamp(t, 0, 1));
 export const flags = { rm: false }; // reduced motion
 
+function lids(P, open, joy) { const shut = open < .32; joy = !!joy; for (const d of 'LR') { const e = P['eye' + d]; if (!e) continue; e.visible = !shut; e.scale.y = Math.max(.3, open); if (P['lid' + d]) { P['lid' + d].visible = shut && !joy; P['joy' + d].visible = shut && joy; } } }
 class Blinker { constructor() { this.t = Math.random() * 3; this.n = 2 + Math.random() * 3; }
   step(dt) { this.t += dt; if (this.t > this.n) { this.t = 0; this.n = 2.2 + Math.random() * 3.6; } return this.t < .15 ? 1 - bump(this.t / .15) * .92 : 1; } }
 
@@ -54,7 +55,7 @@ export class Pet {
     const sl = W.sleep, sit = W.sit, wk = W.walk, rd = W.ride, br = S(t * 1.95) * .5 + .5;
     if (sl > .5) eyes = .08;
     this.bob.position.y = hop; this.bob.rotation.set(0, spin, sway); this.bob.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
-    for (const n of ['eyeL', 'eyeR']) if (P[n]) P[n].scale.y = Math.max(.07, eyes);
+    lids(P, eyes, a && (a.n === 'cel' || a.n === 'nuzzle' || a.n === 'react') && sl < .5);
     if (sp === 'snake') { this.snake(t, wk, sl, headUp, k); return; }
     const R = this.rest, H = this.hip, ph = this.phase, bounce = Math.abs(S(ph)) * .022 * wk, low = Math.max(0, H.y - (sp === 'turtle' ? .145 : .165));
     this.spine.position.set(0, H.y + bounce - sit * (H.y * .40) - Math.max(sl, 0) * low, H.z); this.spine.rotation.x = -sit * .52 + tilt * .9 + wk * S(ph * 2) * .025;
@@ -83,13 +84,13 @@ export class Pet {
 }
 class SnakeTube { // body swept along a curve every frame, painted once
   constructor() {
-    const n = this.n = 168, m = this.m = 20, geo = new THREE.BufferGeometry(), c = n * (m + 1);
+    const n = this.n = 176, m = this.m = 30, geo = new THREE.BufferGeometry(), c = n * (m + 1);
     this.pos = new Float32Array(c * 3); this.nor = new Float32Array(c * 3); const tint = new Uint8Array(c * 4), idx = [];
     const A = [79, 165, 162], D = [47, 116, 118], B = [214, 240, 230], M = [120, 196, 188];
     for (let i = 0; i < n; i++) for (let j = 0; j <= m; j++) {
-      const u = i / (n - 1), a = j / m * 2 * PI, back = C(a), side = Math.abs(S(a)), cell = (u * 13) % 1 - .5, dia = Math.abs(cell) * 1.5 + (1 - back) * .62;
+      const u = i / (n - 1), a = j / m * 2 * PI, back = C(a), side = Math.abs(S(a)), cell = (u * 13) % 1 - .5, an = Math.min(a, 2 * PI - a), dia = Math.hypot(cell / .40, an / 1.05), low = Math.hypot((Math.abs(cell) - .5) / .13, (an - 1.35) / .30);
       const st = (e, w, x) => { const q = clamp((x - e) / w * .5 + .5, 0, 1); return q * q * (3 - 2 * q); }, mix = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k);
-      let q = mix(A, D, 1 - st(.5, .16, dia)); q = mix(q, M, 1 - st(.32, .14, dia)); const seg = st(.0, .6, C(u * PI * 2 * 30)) * .5; q = mix(q, mix(B, [176, 214, 204], seg), 1 - st(-.38, .16, back)); if (u < .05) q = mix(D, q, u / .05);
+      let q = mix(A, D, 1 - st(1, .34, dia)); q = mix(q, M, 1 - st(.52, .34, dia)); q = mix(q, D, .7 * (1 - st(1, .6, low))); const seg = st(.0, .6, C(u * PI * 2 * 30)) * .5; q = mix(q, mix(B, [176, 214, 204], seg), 1 - st(-.38, .16, back)); if (u < .05) q = mix(D, q, u / .05);
       tint.set([...q, 255 * (back < 0 ? .8 : 1)], (i * (m + 1) + j) * 4);
       if (i < n - 1 && j < m) { const o = i * (m + 1) + j; idx.push(o, o + 1, o + m + 2, o, o + m + 2, o + m + 1); }
     }
@@ -158,7 +159,7 @@ export class Person {
     if (this.poseName === 'kneel') P.armR.rotation.x += S(t * 4.5) * .10 * k;
     P.torso.scale.set(1, 1 + S(t * 1.8) * .006, 1); P.armL.rotation.z += S(t * 1.8) * .012; P.armR.rotation.z -= S(t * 1.8) * .012;
     P.head.rotation.x += L.p + S(t * 1.5) * .015 * k; P.head.rotation.y += L.y; P.head.rotation.z += S(t * .8) * .025 * k;
-    const b = this.blink.step(dt); P.eyeL.scale.y = P.eyeR.scale.y = Math.max(.08, b); const sad = this.mood === 'sad';
+    const b = this.blink.step(dt); lids(P, b, true); const sad = this.mood === 'sad';
     P.browL.rotation.z = sad ? -.34 : 0; P.browR.rotation.z = sad ? .34 : 0; const by = sad ? .008 : this.mood === 'open' ? .008 : 0; P.browL.position.y = P.browL.userData.rest.y + by; P.browR.position.y = P.browR.userData.rest.y + by;
     if (P.tear && sad) { const u = (t * .45) % 1; P.tear.position.y = P.tear.userData.rest.y - u * .05; P.tear.scale.setScalar(u < .15 ? u / .15 : u > .8 ? (1 - u) / .2 + .001 : 1); }
   }
@@ -170,7 +171,7 @@ export class Customer {
   update(dt) { this.time += dt; const t = this.time, P = this.p, k = flags.rm ? .3 : 1, an = this.mood === 'angry', me = this.mood === 'meh', j = this.mood === 'joy';
     P.head.rotation.set(an ? .1 : S(t * 1.3) * .03, an ? S(t * 26) * .05 * k : S(t * .7) * .1 * k, S(t * 1.1) * .04 * k); P.head.position.y = P.head.userData.rest.y + S(t * 2) * .004 + (j ? Math.abs(S(t * 9)) * .03 : 0);
     P.torso.scale.y = 1 + S(t * 2) * .008; P.armL.rotation.x = j ? -1.1 + S(t * 14) * .2 : an ? -.25 : S(t * 1.2) * .03; P.armR.rotation.x = j ? -1.1 - S(t * 14) * .2 : an ? -.25 : -S(t * 1.2) * .03;
-    P.eyeL.scale.y = P.eyeR.scale.y = Math.max(.08, this.blink.step(dt)); P.browL.visible = P.browR.visible = an || me; P.browL.scale.setScalar(me ? .8 : 1); P.browR.scale.setScalar(me ? .8 : 1); }
+    lids(P, this.blink.step(dt), true); P.browL.visible = P.browR.visible = an || me; P.browL.scale.setScalar(me ? .8 : 1); P.browR.scale.setScalar(me ? .8 : 1); }
 }
 // viewer helpers
 export const pet = o => new Pet(o.sp, o), person = o => new Person(o.who), cust = o => new Customer(o.v || 0, o.face);

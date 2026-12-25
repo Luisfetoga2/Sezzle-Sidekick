@@ -379,23 +379,24 @@ class Model:
     def tris(s): return sum(len(m.f) for n in s.nodes for L in n['parts'].values() for m in L)
 
 NOAO = ('glass', 'glow', 'water')
-def bake_ao(model, rays=40, dist=.6, floor=None, strength=1.0, skip=(), limbs=()):
+def bake_ao(model, rays=40, dist=.6, floor=None, strength=1.0, skip=(), limbs=(), lifted=()):
     from trimesh import Trimesh
     from trimesh.ray.ray_pyembree import RayMeshIntersector
-    def caster(use):
+    def caster(use, floor=floor):
         occ = [m for n in model.nodes if use(n['name']) for k, L in n['parts'].items() if k not in NOAO for m in L]
         if not occ: return None
         J = join(occ); v, f = J.v, J.f
         if floor is not None:
             q = 50; b = len(v); v = np.concatenate([v, [(-q, floor, -q), (-q, floor, q), (q, floor, q), (q, floor, -q)]]); f = np.concatenate([f, [(b, b + 1, b + 2), (b, b + 2, b + 3)]])
         return RayMeshIntersector(Trimesh(v, f, process=False), scale_to_box=False)
-    R0 = caster(lambda n: n not in skip and n not in limbs)
+    R0 = caster(lambda n: n not in skip and n not in limbs and n[:3] not in ('eye', 'lid', 'joy'))  # blinking eyes leave no stain
     if R0 is None and not limbs: R0 = caster(lambda n: True)
+    Rl = caster(lambda n: n not in skip and n[:3] not in ('eye', 'lid', 'joy'), None) if lifted else None  # feet that show their soles
     gi = (1 + 5 ** .5) / 2; i = np.arange(rays) + .5; ph = np.arccos(np.sqrt(1 - i / rays)); th = 2 * np.pi * i / gi
     H = np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1)
     rng = np.random.default_rng(3)
     for nd in model.nodes:  # moving limbs only shade themselves, so bent joints stay clean
-        nm = nd['name']; R = caster(lambda n: n == nm) if nm in limbs and nd['parts'] else R0
+        nm = nd['name']; R = caster(lambda n: n == nm) if nm in limbs and nd['parts'] else Rl if nm in lifted else R0
         for k, L in nd['parts'].items():
             for m in L:
                 if k in NOAO: m.ao = np.ones(len(m.v)); continue

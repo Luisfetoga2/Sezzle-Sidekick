@@ -17,6 +17,10 @@ def eye(M, head, field, x, y, rx=.034, ry=.043, side='', look=0.0, z0=.9):
     M.add(nm, 'gloss', ball((rx, ry, .017), INK, c, (rx_, ry_, 0), 20, 12))
     M.add(nm, 'glow', ball((rx * .34, ry * .32, .006), '#ffffff', c + R @ V(-rx * .32, ry * .36, .0145), (rx_, ry_, 0), 10, 6),
           ball((rx * .17, ry * .16, .004), '#ffffff', c + R @ V(rx * .34, -ry * .34, .0145), (rx_, ry_, 0), 8, 5))
+    # closed eyes: a soft curve on the skin. 'lid' sleeps (smile shaped), 'joy' laughs (rainbow shaped)
+    q = 1 if x > 0 else -1; w, h = rx * 1.02, ry * .34
+    for k, d in (('lid', -1), ('joy', 1)):
+        M.node(k + side, head, c); M.add(k + side, 'gloss', line(field, [(x - w, y - d * h * .55), (x - w * .5, y + d * h * .28), (x, y + d * h * .55), (x + w * .5, y + d * h * .28), (x + w, y - d * h * .55)], rx * .19, lift=.002, n=3))
 def line(field, pts, r=.0065, color=INK, lift=.001, n=6):
     P = on(field, [tuple(p[:2]) for p in catmull([(*p, 0) for p in pts], n)], lift); return tube(P, [r * .7, r, r, r, r * .7], 7, color, raw=True)
 def blush(x, y, z, r=.035): return (mir(sph((x, y, z), r)), PINK, r * .7, .55)
@@ -119,7 +123,7 @@ def backpack(M, bodyf, z, s, strapz):
     inn = lambda p: -bodyf(p) - .01
     for zz in strapz: M.add('cos_pack', 'soft', org(thin(I(.004, off(bodyf, .008), lambda p, zz=zz: np.abs(p[:, 2] - zz) - .013, inn)), '#8a4f24', 1300, 90))
 
-def cosmetics(M, head, bodyf, neck, nR, nr, ntilt, bow, bows, bowrot, cap_, caps, caprot, sh0, sh1, pin, pinrot, tri=.15, temple=(.2, .66, .1), capey=.3, packz=-.06, packs=1.0, crown=None):
+def cosmetics(M, head, bodyf, neck, nR, nr, ntilt, bow, bows, bowrot, cap_, caps, caprot, sh0, sh1, pin, pinrot, tri=.15, temple=(.165, .66, .1), capey=.3, packz=-.06, packs=1.0, crown=None):
     M.node('cos_bow', head, bow); M.add('cos_bow', 'soft', bow_mesh(bows).xf(bow, bowrot))
     M.node('cos_cap', head, cap_); M.add('cos_cap', 'soft', cap_mesh(caps).xf(cap_, caprot))
     M.node('cos_bandana', 'body', neck); M.add('cos_bandana', 'soft', ring(nR, nr, 1.25, '#D98A76', neck, (ntilt, 0, 0)), kerchief(bodyf, neck, tri * 1.0, tri * 1.12))
@@ -134,13 +138,15 @@ def collar(M, neck, R, r, tilt, color, tag='bone'):
     if tag == 'bell': M.add('collar', 'metal', org(cut(.004, sph((0, 0, 0), .022), box((0, -.012, 0), (.03, .0025, .03)), sph((0, -.014, .018), .005)), GOLD, 700, 40).xf(p))
     else: M.add('collar', 'metal', rcyl(.021, .007, .003, 20, GOLD, p, (90 + tilt * .4, 0, 0)), extr([(x * .011, y * .011) for x, y in heart()], .003, .0008, '#B8862F', p + V(0, 0, .0075), (tilt * .4, 0, 0)))
 
-def legs(M, xs, zf, zb, top, r, color, sock, foot, line_c, fz=.03, fr=(.066, .05, .082), y=.045, hip=.075, xb=None):
+def legs(M, xs, zf, zb, top, r, color, sock, foot, line_c, fz=.03, fr=(.066, .05, .082), y=.045, hip=.075, xb=None, pad='#F2A79B'):
     xb = xb or xs
     for nm, sx, z, X in (('legFL', 1, zf, xs), ('legFR', -1, zf, xs), ('legBL', 1, zb, xb), ('legBR', -1, zb, xb)):
         x = sx * X; f = U(.045, cap((x, top, z), (x, .06, z), r * 1.02, r * .9), ell((x, y, z + fz), fr), *([ell((x * .92, top + .01, z), (r * 1.25, hip, r * 1.6))] if nm[3] == 'B' else []))
         f = I(.02, f, half((0, -1, 0), 0)); M.node(nm, 'root', (x, top, z))
         ft = on(f, [(x - .02, y + .012), (x - .02, y - .022), (x + .02, y + .012), (x + .02, y - .022)], .001)
         M.add(nm, 'soft', org(f, paint(color, (lambda p, s=sock: p[:, 1] - s, foot, .012)), 1100, 56), tube(ft[:2], .0045, 5, line_c, raw=True), tube(ft[2:], .0045, 5, line_c, raw=True))
+        k = fr[0] / .066; cz = z + fz  # toe beans
+        M.add(nm, 'vinyl', ball((.026 * k, .005, .021 * k), pad, (x, .002, cz - .012 * k), None, 14, 8), *[ball((.0115 * k, .0045, .013 * k), pad, (x + d * k, .002, cz + q * k), None, 10, 6) for d, q in ((-.030, .022), (0, .034), (.030, .022))])
 
 def dog():
     M = Model('dog'); C, D, W = '#E3A355', '#A9693C', '#FBEBD2'
@@ -189,7 +195,7 @@ def cat():
         M.node('ear' + n, 'head', (s * .125, .715, .125)); M.add('ear' + n, 'soft', org(e, C, 800, 50), org(I(.006, off(e, .0025), lambda p, f=inner: f(p * V(1, 1, 0) + V(0, 0, .125)), half((0, 0, -1), -.14)), '#F4C4C4', 420, 50))
     M.node('tongue', 'head', (0, .53, .31))
     nk = (0, .415, .10); collar(M, nk, .106, .011, 16, '#E8606A', 'bell')
-    cosmetics(M, 'head', body, nk, .108, .017, 16, (.0, .762, .2), .8, (-28, 0, 0), (0, .752, .13), .82, (-6, 0, -8), -.15, .075, (.134, .32, -.01), (0, 84, 0), .13, temple=(.205, .62, .10), capey=.265, packz=-.075, packs=.88)
+    cosmetics(M, 'head', body, nk, .108, .017, 16, (.0, .762, .2), .8, (-28, 0, 0), (0, .752, .13), .82, (-6, 0, -8), -.15, .075, (.134, .32, -.01), (0, 84, 0), .13, temple=(.168, .62, .11), capey=.265, packz=-.075, packs=.88)
     M.nodes[0]['extra'] = dict(h=.84, seat=.22); return M
 
 def turtle():
@@ -228,7 +234,7 @@ def turtle():
     M.add('cos_shirt', 'metal', anchor_pin((.207, .37, -.05), (-38, 86, 0)))
     ca, cr = V(0, .528, .275), (-8, 0, -8)
     M.node('cos_flowers', 'head', ca); M.add('cos_flowers', 'soft', crown_mesh(.92).xf(ca, cr)); M.node('cos_party', 'head', ca); M.add('cos_party', 'soft', party_mesh(.8).xf(ca - V(0, .012, 0), (-8, 0, -5)))
-    shades(M, 'head', hd, (.152, .44, .27)); cape(M, lambda p: np.maximum(sb(p), .2 - p[:, 1]), nk, .080, .016, 34, .30, -.40); backpack(M, sb, -.05, 1.0, (-.0, -.1))
+    shades(M, 'head', hd, (.152, .44, .27)); cape(M, lambda p: np.maximum(sb(p), .2 - p[:, 1]), nk, .080, .016, 34, .30, -.40); backpack(M, lambda p: np.maximum(sb(p), .185 - p[:, 1]), -.05, 1.0, (-.0, -.1))
     M.nodes[0]['extra'] = dict(h=.55, seat=.16); return M
 
 def snake():
@@ -261,7 +267,7 @@ def capybara():
     body = U(.1, ell((0, .34, -.10), (.205, .19, .27)), ell((0, .37, .08), (.18, .175, .19)), ell((0, .47, .16), (.12, .12, .12)))
     M.node('body', 'root', (0, .33, -.12))
     M.add('body', 'soft', org(body, paint(C, (ell((0, .2, 0), (.17, .09, .33)), W, .05, .8), (ell((0, .56, -.12), (.13, .09, .27)), D, .07, .4), bottom=.08, y0=.15, y1=.35), 3400, 76))
-    legs(M, .125, .13, -.225, .24, .06, C, .07, D, '#5b3b22', .026, (.066, .046, .076), .042, .1)
+    legs(M, .125, .13, -.225, .24, .06, C, .07, D, '#5b3b22', .026, (.066, .046, .076), .042, .1, pad='#A9745A')
     M.node('tail', 'root', (0, .36, -.36)); M.add('tail', 'soft', org(ell((0, .36, -.37), (.03, .028, .026)), D, 200, 26))
     M.node('head', 'root', (0, .47, .16))
     sn = box((0, .575, .40), (.108, .088, .10), .078); hd = U(.07, ell((0, .625, .235), (.158, .145, .165)), sn, mir(ell((.085, .56, .28), (.075, .075, .1))))
@@ -306,6 +312,6 @@ CH = dict(dog=(.05, 1.12), cat=(.045, 1.14), turtle=(.03, 1.06), snake=(0, 1), c
 def build():
     out = []
     for f in (dog, cat, turtle, snake, capybara):
-        m = f(); chibi(m, *CH[m.name]); bake_ao(m, 40, .28, floor=0 if m.name != 'snake' else None, strength=.9, skip=[n['name'] for n in m.nodes if n['name'].startswith('cos_') or n['name'] in ('collar', 'orange', 'tongue')]); out.append(m)
+        m = f(); chibi(m, *CH[m.name]); bake_ao(m, 40, .28, floor=0 if m.name != 'snake' else None, strength=.9, lifted=['legFL', 'legFR', 'legBL', 'legBR'], skip=[n['name'] for n in m.nodes if n['name'].startswith('cos_') or n['name'] in ('collar', 'orange', 'tongue')]); out.append(m)
     return out
 if __name__ == '__main__': pack(build(), sys.argv[1])
