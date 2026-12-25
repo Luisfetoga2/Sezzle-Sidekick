@@ -27,8 +27,8 @@ def blush(x, y, z, r=.035): return (mir(sph((x, y, z), r)), PINK, r * .7, .55)
 def foot_lines(c, r, col, dx=(-.018, .018)):
     return [tube([(c[0] + d, c[1] + r * .55, c[2] + r * .92), (c[0] + d, c[1] - r * .1, c[2] + r * 1.12)], .0045, 5, col, 3) for d in dx]
 
-def bow_mesh(s=1.0):
-    A, B = '#E08F7A', '#C96A61'; ms = []
+def bow_mesh(s=1.0, A='#E08F7A', B='#C96A61'):
+    ms = []
     for sg in (-1, 1):
         f = cut(.02, U(.03, ell((sg * .062, 0, 0), (.058, .042, .026)), ell((sg * .092, 0, 0), (.03, .05, .028))), ell((sg * .1, 0, .05), (.03, .02, .03)))
         ms.append(org(f, paint(A, (ell((sg * .105, 0, .03), (.028, .02, .03)), B, .01), (sph((0, 0, 0), .035), B, .02, .6)), 700, 44))
@@ -123,6 +123,46 @@ def backpack(M, bodyf, z, s, strapz):
     inn = lambda p: -bodyf(p) - .01
     for zz in strapz: M.add('cos_pack', 'soft', org(thin(I(.004, off(bodyf, .008), lambda p, zz=zz: np.abs(p[:, 2] - zz) - .013, inn)), '#8a4f24', 1300, 90))
 
+# ---- outfits earned by playing: medal, chef hat, courier cap, royal crown, little wings
+def medal_disc(p, rot=(0, 0, 0), s=1.0):
+    disc = [rcyl(.043, .013, .005, 30, '#F6C445', (0, 0, 0), (90, 0, 0)), rcyl(.034, .016, .002, 28, '#FFE08A', (0, 0, 0), (90, 0, 0)), extr([(x * .026, y * .026) for x, y in star(5, 1, .5)], .006, .002, '#E39B22', (0, 0, .010), smooth_n=0)]
+    return join(disc).xf(p, rot, s)
+def medal_ribbon(R, r): return ring(R, r, 1.5, paint('#6C4CF5', (lambda p: np.abs(p[:, 1]) - r * .42, '#FFF3E0', .002)), k=16)
+def strap(a, b): return tube([a, (np.asarray(a) + b) / 2 + V(0, 0, .006), b], .0085, 6, '#6C4CF5', 5)
+def medal(M, bodyf, neck, nR, nr, ntilt):
+    nk = np.asarray(neck, float); f = nk + rotm(ntilt) @ V(0, -.004, nR + nr * .8); y = f[1] - .085; q = on(bodyf, [(0, y)], .016)[0]; q[2] = max(q[2], f[2] - .012)
+    M.node('cos_medal', 'body', neck); M.add('cos_medal', 'soft', medal_ribbon(nR + .002, nr * .95).xf(neck, (ntilt, 0, 0)), *[strap(f + V(sg * .034, -.004, -.004), q + V(sg * .012, .036, .0)) for sg in (-1, 1)]); M.add('cos_medal', 'metal', medal_disc(q))
+def chef_mesh(s=1.0):
+    band = lathe([(0, 0), (.090, 0, 'c'), (.094, .006), (.094, .060), (.090, .066, 'c'), (0, .066)], 36, paint('#FFFDF6', (lambda p: np.abs(p[:, 1] - .016) - .005, '#F28B82', .002)))
+    puffs = [sph((math.cos(a) * .070, .115 + .008 * (i % 2), math.sin(a) * .070), .056) for i, a in enumerate(np.linspace(0, 2 * math.pi, 8)[:-1])]
+    return join([band, org(U(.018, sph((0, .13, 0), .082), *puffs), paint('#FFFDF6', bottom=.10, y0=.06, y1=.12), 1900, 60)]).xf(sc=s)
+def courier_mesh(s=1.0):
+    dome = org(I(.012, ell((0, .012, 0), (.112, .092, .114)), half((0, -1, 0), .0)), paint('#6C4CF5', (lambda p: np.abs(p[:, 1] - .010) - .010, '#4B31C4', .003)), 1300, 60)
+    visor = org(cut(.004, I(.006, ell((0, .000, .098), (.098, .030, .092)), lambda p: np.abs(p[:, 1] - .010 + .55 * np.maximum(p[:, 2] - .08, 0) * .6) - .0065), ell((0, 0, 0), (.098, .2, .100))), '#4B31C4', 900, 70)
+    wing = [org(U(.004, *[ell((sg * (.022 + i * .007), .052 - i * .010, .098 - i * .001), (.020 - i * .003, .006, .006), (0, 0, sg * 16)) for i in range(3)]), '#FFF3E0', 260, 44) for sg in (-1, 1)]
+    return join([dome, visor, *wing, ball(.013, '#FFF3E0', (0, .104, 0), None, 12, 8), ball((.012, .012, .008), '#F6C445', (0, .046, .104), None, 12, 8)]).xf(sc=s)
+def royal_mesh(s=1.0):
+    n = 40; band = lathe([(.074, 0, 'c'), (.080, 0, 'c'), (.083, .006), (.083, .030), (.079, .036, 'c'), (.073, .036, 'c'), (.073, 0)], n, '#F6C445'); g = [band]; j = []
+    for i in range(6):
+        a = 2 * math.pi * i / 6; c, d = math.sin(a), math.cos(a); base = extr([(-.040, 0), (.040, 0), (.026, .018), (0, .062), (-.026, .018)], .008, .003, '#F6C445', (0, .030, .078)).xf(rot=(0, math.degrees(a), 0)); g.append(base); g.append(ball(.0105, '#FFE08A', (c * .078, .096, d * .078), None, 12, 8)); j.append(ball((.011, .011, .007), ['#F2685C', '#6C4CF5', '#4FA5A2'][i % 3], (c * .083, .019, d * .083), (0, math.degrees(a), 0), 12, 8))
+    return join(g).xf(sc=s), join(j).xf(sc=s)
+def wings_mesh(s=1.0):
+    out = []; F = (((.085, .125), (.200, .200), .034), ((.070, .100), (.215, .138), .034), ((.050, .070), (.198, .078), .032), ((.030, .040), (.155, .028), .029))
+    for sg in (-1, 1):
+        two = lambda p, fs=[cap((0, .004, 0), (.09, .13, 0), .030), *[cap((*a, 0), (*b, 0), r) for a, b, r in F]], sg=sg: U(.006, *fs)(np.stack([p[:, 0] * sg, p[:, 1], p[:, 2] * 0], 1))
+        lay = [(lambda p, a=a, b=b, r=r, sg=sg: cap((*(np.asarray(a) * .7), 0), (*(np.asarray(b) * .62), 0), r * .62)(np.stack([p[:, 0] * sg, p[:, 1], p[:, 2] * 0], 1))) for a, b, r in F]
+        w = join([org(I(.010, two, lambda p: np.abs(p[:, 2]) - .012), paint('#FFFDF6', (lambda p, sg=sg: .150 - np.hypot(p[:, 0], p[:, 1] - .03) + .012 * np.cos(np.arctan2(p[:, 1], p[:, 0] * sg) * 9), '#D5C6FF', .02)), 1500, 90),
+                  org(I(.006, U(.004, *lay), lambda p: np.abs(p[:, 2]) - .0185), '#EFE8FF', 900, 80)])
+        out.append(w.xf((sg * .012, 0, 0), (-16, sg * 24, 0)))
+    return join([*out, rbox((.060, .022, .045), .010, 2, '#FFE08A', (0, .006, 0))]).xf(sc=s)
+def earned(M, head, bodyf, neck, nR, nr, ntilt, cap_, caps, caprot, packz, packs):
+    medal(M, bodyf, neck, nR, nr, ntilt); c = np.asarray(cap_, float)
+    M.node('cos_chef', head, cap_); M.add('cos_chef', 'soft', chef_mesh(caps * .96).xf(c - V(0, .014, 0), caprot))
+    M.node('cos_courier', head, cap_); M.add('cos_courier', 'soft', courier_mesh(caps).xf(c - V(0, .014, 0), (caprot[0] + 3, 0, caprot[2] * .5)))
+    a, b = royal_mesh(caps); M.node('cos_royal', head, cap_); M.add('cos_royal', 'metal', a.xf(c - V(0, .010, 0), caprot)); M.add('cos_royal', 'gloss', b.xf(c - V(0, .010, 0), caprot))
+    q = V(0, 1.2, packz)
+    for _ in range(50): q = q - V(0, 1, 0) * float(np.clip(bodyf(q[None])[0], -.05, .05))
+    M.node('cos_wings', 'body', q); M.add('cos_wings', 'soft', wings_mesh(packs * (1.35 if M.name != 'turtle' else 1.0)).xf(q - V(0, .008, 0)))
 def cosmetics(M, head, bodyf, neck, nR, nr, ntilt, bow, bows, bowrot, cap_, caps, caprot, sh0, sh1, pin, pinrot, tri=.15, temple=(.165, .66, .1), capey=.3, packz=-.06, packs=1.0, crown=None):
     M.node('cos_bow', head, bow); M.add('cos_bow', 'soft', bow_mesh(bows).xf(bow, bowrot))
     M.node('cos_cap', head, cap_); M.add('cos_cap', 'soft', cap_mesh(caps).xf(cap_, caprot))
@@ -131,7 +171,7 @@ def cosmetics(M, head, bodyf, neck, nR, nr, ntilt, bow, bows, bowrot, cap_, caps
     M.node('cos_shirt', 'body', neck); M.add('cos_shirt', 'soft', shirt(bodyf, sh0, sh1)); M.add('cos_shirt', 'metal', anchor_pin(pin, pinrot))
     M.node('cos_flowers', head, cap_); M.add('cos_flowers', 'soft', crown_mesh(crown or caps * 1.12).xf(np.asarray(cap_) + V(0, .004, 0), caprot))
     M.node('cos_party', head, cap_); M.add('cos_party', 'soft', party_mesh(caps * .95).xf(np.asarray(cap_) - V(0, .012, 0), (caprot[0], 0, caprot[2] * .6)))
-    shades(M, head, M.hdf, temple); cape(M, bodyf, neck, nR, nr, ntilt, capey, -.40); backpack(M, bodyf, packz, packs, (packz + .05, packz - .05))
+    shades(M, head, M.hdf, temple); cape(M, bodyf, neck, nR, nr, ntilt, capey, -.40); backpack(M, bodyf, packz, packs, (packz + .05, packz - .05)); earned(M, head, bodyf, neck, nR, nr, ntilt, cap_, caps, caprot, packz, packs)
 def collar(M, neck, R, r, tilt, color, tag='bone'):
     M.node('collar', 'body', neck); M.add('collar', 'vinyl', ring(R + .003, r, 1.6, color, neck, (tilt, 0, 0)))
     Rm = rotm(tilt); p = np.asarray(neck) + Rm @ V(0, -.022, R + r + .004)
@@ -148,8 +188,9 @@ def legs(M, xs, zf, zb, top, r, color, sock, foot, line_c, fz=.03, fr=(.066, .05
         k = fr[0] / .066; cz = z + fz  # toe beans
         M.add(nm, 'vinyl', ball((.026 * k, .005, .021 * k), pad, (x, .002, cz - .012 * k), None, 14, 8), *[ball((.0115 * k, .0045, .013 * k), pad, (x + d * k, .002, cz + q * k), None, 10, 6) for d, q in ((-.030, .022), (0, .034), (.030, .022))])
 
-def dog():
-    M = Model('dog'); C, D, W = '#E3A355', '#A9693C', '#FBEBD2'
+def rival(): return dog('rival', '#8E97B4', '#4A4F6B', '#F3F0F2', '#5B3a4a', '#E4574F')
+def dog(name='dog', C='#E3A355', D='#A9693C', W='#FBEBD2', brow='#7A4A28', band='#6C4CF5'):
+    M = Model(name)
     body = U(.09, ell((0, .30, -.05), (.158, .15, .2)), ell((0, .345, .1), (.15, .165, .14)), ell((0, .43, .12), (.1, .1, .1)))
     M.node('body', 'root', (0, .29, -.1))
     M.add('body', 'soft', org(body, paint(C, (ell((0, .30, .26), (.1, .16, .12)), W, .02), (ell((0, .5, -.12), (.12, .1, .17)), D, .05, .55), bottom=.12, y0=.12, y1=.35), 3200, 76))
@@ -166,11 +207,11 @@ def dog():
     M.node('tongue', 'head', (0, .556, .39)); M.add('tongue', 'gloss', org(U(.01, ell((0, .538, .398), (.021, .03, .011), (-14, 0, 0))), paint('#F08A8A', (lambda p: np.abs(p[:, 0]) - .002, '#D96C70', .002)), 260, 30))
     for s, n in ((1, 'L'), (-1, 'R')):
         eye(M, 'head', head, s * .088, .672, .031, .039, n)
-        M.add('head', 'soft', org(ell(on(head, [(s * .085, .742)], .002)[0], (.024, .009, .008), (-20, s * 20, s * -14)), W if s < 0 else '#7A4A28', 120, 20))
+        M.add('head', 'soft', org(ell(on(head, [(s * .085, .742)], .002)[0], (.024, .009, .008), (-20, s * 20, s * -14)), W if s < 0 else brow, 120, 20))
         e = U(.03, ell((s * .212, .665, .135), (.034, .105, .07), (0, 0, s * 13)), ell((s * .175, .76, .13), (.05, .035, .055)))
         M.node('ear' + n, 'head', (s * .165, .775, .13)); M.add('ear' + n, 'soft', org(e, paint(D, (ell((s * .19, .64, .17), (.02, .06, .04)), lite(D, .14), .02), bottom=.12, y0=.55, y1=.7), 900, 50))
-    nk = (0, .447, .115); collar(M, nk, .128, .013, 18, '#6C4CF5')
-    cosmetics(M, 'head', body, nk, .13, .02, 18, (.155, .81, .20), .95, (-18, 25, -28), (0, .822, .15), 1.12, (-8, 0, -9), -.155, .085, (.162, .345, -.01), (0, 84, 0), temple=(.222, .69, .10), capey=.285, packz=-.075)
+    nk = (0, .447, .115); collar(M, nk, .128, .013, 18, band)
+    if name == 'dog': cosmetics(M, 'head', body, nk, .13, .02, 18, (.155, .81, .20), .95, (-18, 25, -28), (0, .822, .15), 1.12, (-8, 0, -9), -.155, .085, (.162, .345, -.01), (0, 84, 0), temple=(.222, .69, .10), capey=.285, packz=-.075)
     M.nodes[0]['extra'] = dict(h=.84, seat=.24); return M
 
 def cat():
@@ -234,7 +275,8 @@ def turtle():
     M.add('cos_shirt', 'metal', anchor_pin((.207, .37, -.05), (-38, 86, 0)))
     ca, cr = V(0, .528, .275), (-8, 0, -8)
     M.node('cos_flowers', 'head', ca); M.add('cos_flowers', 'soft', crown_mesh(.92).xf(ca, cr)); M.node('cos_party', 'head', ca); M.add('cos_party', 'soft', party_mesh(.8).xf(ca - V(0, .012, 0), (-8, 0, -5)))
-    shades(M, 'head', hd, (.152, .44, .27)); cape(M, lambda p: np.maximum(sb(p), .2 - p[:, 1]), nk, .080, .016, 34, .30, -.40); backpack(M, lambda p: np.maximum(sb(p), .185 - p[:, 1]), -.05, 1.0, (-.0, -.1))
+    shades(M, 'head', hd, (.152, .44, .27)); cape(M, lambda p: np.maximum(sb(p), .2 - p[:, 1]), nk, .080, .016, 34, .30, -.40); backpack(M, lambda p: np.maximum(sb(p), .185 - p[:, 1]), -.05, 1.0, (-.0, -.1)); earned(M, 'head', lambda p: np.maximum(sb(p), .2 - p[:, 1]), nk, .080, .016, 34, tuple(ca), .82, cr, -.05, 1.0)
+    M.nodes[M.ix['cos_medal']]['parent'] = 'neck'
     M.nodes[0]['extra'] = dict(h=.55, seat=.16); return M
 
 def snake():
@@ -258,6 +300,10 @@ def snake():
         a = np.arctan2(p[:, 0], -p[:, 2]); t = np.clip(-p[:, 1] / .34, 0, 1); R = .094 + .07 * t + .008 * np.cos(a * 9) * t; return np.maximum.reduce([np.abs(np.hypot(p[:, 0], p[:, 2]) - R) - .006, np.abs(a) * R - (.095 + .07 * t), p[:, 1], -p[:, 1] - .235 + .02 * np.cos(a * 9)])
     M.add('cos_cape', 'soft', org(thin(lambda p: cl(p) - .003), paint('#7E5BFF', (lambda p: p[:, 1] + .205, '#F6C445', .003)), 3000, 90, ((-.24, -.34, -.24), (.24, .03, .24))), extr([(x * .05, y * .05) for x, y in star(5, 1, .52)], .008, .003, '#F6C445', (0, -.115, -.132), (12, 180, 0)))
     M.node('cos_pack', 'body', (0, 0, 0)); M.add('cos_pack', 'soft', pack_mesh(.8).xf((0, -.06, -.078), (-90, 0, 0)).xf(rot=(0, 0, 0)), *[lathe([(.086, -.012, 'c'), (.0895, -.012), (.0895, .012, 'c'), (.086, .012)], 24, '#8a4f24', (0, y, 0)) for y in (.0, -.10)])
+    M.node('cos_medal', 'body', (0, 0, 0)); M.add('cos_medal', 'soft', medal_ribbon(.087, .015), *[strap((sg * .034, -.004, .100), (sg * .012, -.052, .112)) for sg in (-1, 1)]); M.add('cos_medal', 'metal', medal_disc((0, -.086, .120), (-34, 0, 0), .95))
+    M.node('cos_chef', 'head', ca); M.add('cos_chef', 'soft', chef_mesh(.80).xf(ca - V(0, .014, 0), (-6, 0, -8))); M.node('cos_courier', 'head', ca); M.add('cos_courier', 'soft', courier_mesh(.86).xf(ca - V(0, .016, 0), (-3, 0, -4)))
+    ra, rb_ = royal_mesh(.86); M.node('cos_royal', 'head', ca); M.add('cos_royal', 'metal', ra.xf(ca - V(0, .010, 0), (-6, 0, -8))); M.add('cos_royal', 'gloss', rb_.xf(ca - V(0, .010, 0), (-6, 0, -8)))
+    M.node('cos_wings', 'body', (0, 0, 0)); M.add('cos_wings', 'soft', wings_mesh(1.05).xf((0, -.035, -.086), (-12, 0, 0)))
     M.node('cos_shirt', 'body', (0, 0, 0)); tb = lambda p: np.hypot(p[:, 0], p[:, 2]) - .093
     M.add('cos_shirt', 'soft', lathe([(.076, -.074), (.088, -.074, 'c'), (.0915, -.068), (.0925, 0), (.0915, .068), (.088, .074, 'c'), (.076, .074)], 28, SCREAM), *[lathe([(.09, y - .010, 'c'), (.0948, y - .008), (.0948, y + .008, 'c'), (.09, y + .010)], 28, NAVY) for y in (-.045, 0, .045)]); M.add('cos_shirt', 'metal', anchor_pin((.0, 0, .096), None, .9))
     M.nodes[0]['extra'] = dict(h=.75, seat=0); return M
@@ -308,10 +354,10 @@ def chibi(M, drop, hs, keep=('legFL','legFR','legBL','legBR')):
             for m in L: m.v = tf(m.v)
         n['pivot'] = tf(n['pivot'])
     return M
-CH = dict(dog=(.05, 1.12), cat=(.045, 1.14), turtle=(.03, 1.06), snake=(0, 1), capybara=(.045, 1.04))
+CH = dict(dog=(.05, 1.12), rival=(.05, 1.12), cat=(.045, 1.14), turtle=(.03, 1.06), snake=(0, 1), capybara=(.045, 1.04))
 def build():
     out = []
-    for f in (dog, cat, turtle, snake, capybara):
+    for f in (dog, rival, cat, turtle, snake, capybara):
         m = f(); chibi(m, *CH[m.name]); bake_ao(m, 40, .28, floor=0 if m.name != 'snake' else None, strength=.9, lifted=['legFL', 'legFR', 'legBL', 'legBR'], skip=[n['name'] for n in m.nodes if n['name'].startswith('cos_') or n['name'] in ('collar', 'orange', 'tongue')]); out.append(m)
     return out
 if __name__ == '__main__': pack(build(), sys.argv[1])

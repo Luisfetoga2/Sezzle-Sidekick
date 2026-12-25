@@ -79,6 +79,11 @@ export function snap(key, w, h, build, k = 2) {
   const c = document.createElement('canvas'); c.width = w * k; c.height = h * k; if (st.sun.castShadow) renderer.shadowMap.needsUpdate = true; shoot(st, w, h, c.getContext('2d'), c.width, c.height, o.bg); if (dp !== k) { E.dpr = dp; renderer.setPixelRatio(dp); } renderer.setSize(E.W, E.H, false);
   if (o.canvas) return c; return shots[key] = c.toDataURL(o.bg ? 'image/jpeg' : 'image/png', .9);
 }
+// one large picture of a full scene, for the photo card
+export function capture(st, w, h, aim) {
+  const W0 = E.W, H0 = E.H; renderer.setPixelRatio(1); renderer.setSize(w, h, false); E.W = w; E.H = h; const c = document.createElement('canvas'); c.width = w; c.height = h;
+  try { aim({ x: 0, y: 0, w, h }); renderer.shadowMap.needsUpdate = true; renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h); renderer.render(st.scene, st.cam); c.getContext('2d').drawImage(E.cv, 0, 0, w, h); } finally { E.W = W0; E.H = H0; resize(); } return c;
+}
 // ---- main loop
 export function go(scene) {
   if (E.scene === scene) return; if (E.scene && E.drawn && !flags.rm) { fctx.clearRect(0, 0, fade.width, fade.height); try { paint(0); fctx.drawImage(E.cv, 0, 0, fade.width, fade.height); fade.style.opacity = 1; fadeT = 1; } catch (e) { } }

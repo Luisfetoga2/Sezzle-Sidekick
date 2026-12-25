@@ -25,7 +25,7 @@ export function setupDifficulty() {
 function of(g, job) {
   if (g.ad) return g.ad;
   const on = S.settings.adaptive !== false && !g.quick; // the quick shift is a safety net: it stays gentle
-  const a = g.ad = shift = { job, on, heat: on ? (S.skill[job] || 0) * .75 : 0, level: 1, top: 1, sum: 0, n: 0, good: 0, bad: 0 };
+  const a = g.ad = shift = { job, on, heat: on ? (S.skill[job] || 0) * .75 : 0, level: 1, top: 1, sum: 0, n: 0, good: 0, bad: 0, tip: 0, extra: 0, why: '' };
   a.level = a.top = 1 + Math.min(LEVELS - 1, Math.floor(a.heat * LEVELS)); badge(a); return a;
 }
 function feel(a, d) {
@@ -34,12 +34,18 @@ function feel(a, d) {
   if (up > a.level) { a.level = up; a.top = Math.max(a.top, up); badge(a, true); const t = 'Level ' + up + (up === LEVELS ? ' · top speed!' : ' · picking up the pace!'); a.job === 'cafe' ? cfNote(t) : gnote(t); sfx('combo'); }
   else if (a.heat < (a.level - 1) / LEVELS - .06) { a.level = up; badge(a); } // easing off is quiet
 }
+// tips: every catch, delivery or served item at level 4 and 5 adds a little to the jar
+const TIP = [0, 0, 0, 0, .22, .34], TIP_MAX = 8;
+function earn(a, n) { if (!a.on || n <= 0 || !document.body.classList.contains('three')) return; const w = Math.floor(a.tip), r = a.early && a.level === 3 ? TIP[4] : TIP[a.level]; a.tip = Math.min(TIP_MAX, a.tip + n * r); if (Math.floor(a.tip) !== w) badge(a); }
+export function bonusTip(g, job, n, why) { const a = of(g, job); a.extra += n; a.why = a.why ? a.why + ', ' + why.toLowerCase() : why; badge(a); }
+export const record = (g, job) => of(g, job);
+let ended = null; export const takeShift = () => { const e = ended; ended = null; return e; };
 const climb = a => 1 - .5 * a.heat, slip = a => 1 + 2.4 * a.heat; // the last levels are earned slowly, and dropped items weigh more up there
-function track(a, g, dt) { const f = FEEL[a.job]; feel(a, (g.good - a.good) * f.good * climb(a) + (g.bad - a.bad) * f.bad); a.good = g.good; a.bad = g.bad; a.sum += a.heat * dt; a.n += dt; }
+function track(a, g, dt) { const f = FEEL[a.job]; earn(a, g.good - a.good); feel(a, (g.good - a.good) * f.good * climb(a) + (g.bad - a.bad) * f.bad); a.good = g.good; a.bad = g.bad; a.sum += a.heat * dt; a.n += dt; }
 function badge(a, up) {
   const host = $(a.job === 'cafe' ? '#cafe-stage' : '#gamewrap'); if (!host) return; let b = host.querySelector('.lvl');
   if (!b) { b = document.createElement('div'); b.className = 'lvl num'; host.appendChild(b); }
-  b.classList.toggle('hidden', !a.on); b.innerHTML = '<span>Level ' + a.level + '</span><i>' + Array.from({ length: LEVELS }, (_, i) => '<b class="' + (i < a.level ? 'on' : '') + '"></b>').join('') + '</i>'; b.setAttribute('aria-label', 'Level ' + a.level + ' of ' + LEVELS);
+  const tips = Math.floor(a.tip) + a.extra; b.classList.toggle('hidden', !a.on && !tips); b.innerHTML = (a.on ? '<span>Level ' + a.level + '</span><i>' + Array.from({ length: LEVELS }, (_, i) => '<b class="' + (i < a.level ? 'on' : '') + '"></b>').join('') + '</i>' : '') + (tips ? '<em>Tips ' + (storyMode() ? '♥' + tips : '$' + tips) + '</em>' : ''); b.setAttribute('aria-label', 'Level ' + a.level + ' of ' + LEVELS);
   if (up) { b.classList.remove('up'); void b.offsetWidth; b.classList.add('up'); }
 }
 
@@ -86,7 +92,7 @@ function cafe() {
     const base = c.patMax, least = Math.min(base, 2.0 + .85 * c.order.length); c.pat = c.patMax = Math.max(least, base / (1 + 1.5 * h));
   });
   wrap('cfServe', k => {
-    const g = CF; if (!g) return; const a = of(g, 'cafe'), c = g.custs[0], left = c ? c.pat / c.patMax : 0, serves = g.serves, bad = g.bad; O.cfServe(k); if (CF !== g || !a.on) return;
+    const g = CF; if (!g) return; const got = g.good, a = of(g, 'cafe'), c = g.custs[0], left = c ? c.pat / c.patMax : 0, serves = g.serves, bad = g.bad; O.cfServe(k); if (CF !== g || !a.on) return; earn(a, g.good - got);
     if (g.serves > serves) feel(a, FEEL.cafe.good * climb(a) * clamp01((left - .25) / .45)); // only quick service counts as too easy
     if (g.bad > bad) feel(a, FEEL.cafe.bad);
   });
@@ -95,8 +101,8 @@ function cafe() {
 
 function ends() {
   for (const [n, job] of [['startPark', 'park'], ['startDelivery', 'delivery']]) wrap(n, function () { O[n].apply(this, arguments); if (G && currentScreen === 'game' && G.type === job) of(G, job); }); // the badge is right from the countdown on
-  const close = () => { const a = shift; shift = null; lastLevel = null; if (!a || !a.on) return; lastLevel = { top: a.top, best: a.top > (S.skill.best || 0) && a.top > 1 }; S.skill.best = Math.max(S.skill.best || 0, a.top); S.skill[a.job] = +clamp01((S.skill[a.job] || 0) * .35 + a.heat * .65).toFixed(3); };
-  for (const n of ['parkEnd', 'delEnd', 'cafeEnd']) wrap(n, () => { const g = n === 'cafeEnd' ? CF : G; if (g) { shift = g.ad || null; close(); } O[n](); });
+  const close = () => { const a = shift; shift = null; lastLevel = null; ended = a ? { job: a.job, top: a.on ? a.top : 0, tip: Math.floor(a.tip) + a.extra, why: a.why, good: a.seen || 0 } : null; if (!a || !a.on) return; lastLevel = { top: a.top, best: a.top > (S.skill.best || 0) && a.top > 1 }; S.skill.best = Math.max(S.skill.best || 0, a.top); S.skill[a.job] = +clamp01((S.skill[a.job] || 0) * .35 + a.heat * .65).toFixed(3); };
+  for (const n of ['parkEnd', 'delEnd', 'cafeEnd']) wrap(n, () => { const g = n === 'cafeEnd' ? CF : G; if (g) { shift = g.ad || null; if (shift) shift.seen = g.good; close(); } O[n](); });
   wrap('finishJob', (type, res) => {
     O.finishJob(type, res); const l = lastLevel; lastLevel = null; const row = $('#results-col .duerow.total'); if (!l || res.quick || !row || l.top < 2) return;
     const s = document.createElement('span'); s.className = 'riskchip lvlchip'; s.textContent = 'Reached level ' + l.top + ' of ' + LEVELS + (l.best ? ' · new best!' : ''); row.before(s);

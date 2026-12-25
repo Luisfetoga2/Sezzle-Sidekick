@@ -8,12 +8,16 @@ import { Vignette, Plane, photo, postcard } from './trips.js';
 import { slotHTML, img, kit, LOC, icon, cosArt, bestFriends, play, petStill } from './stills.js';
 import { setupDifficulty } from './difficulty.js';
 import { setupGuards } from './guards.js';
+import { EARNED, loadExtras, setupExtras, openBond, trick, addBond, goal } from './extras.js';
+import { setupMoments } from './moments.js';
+import { setupDecor } from './decor.js';
 import { initAudio, tickAudio, snd, audioState } from './audio.js';
 const $ = q => document.querySelector(q), W = window, O = {}; let quiet = 0;
 const wrapFn = (n, f) => { O[n] = W[n]; W[n] = f; };
 let last = null; const X = {}, scene = (k, C, ...a) => X[k] || (X[k] = new C(...a));
 DEFAULTS.homeStyle.rug = null; if (S.homeStyle.rug === undefined) { let r = null; try { r = (JSON.parse(lsGet(SAVE_KEY) || '{}').homeStyle || {}).rug || null; } catch (e) { } S.homeStyle.rug = r; } // the original save format has no rug slot
 setupDifficulty();
+loadExtras();
 setupGuards();
 const EXTRA = [ // new things to spend shifts on, all priced like the originals
   { id: 'flowers', name: 'Flower crown', price: 6, kind: 'pet' }, { id: 'partyhat', name: 'Party hat', price: 5, kind: 'pet' }, { id: 'shades', name: 'Sunny shades', price: 8, kind: 'pet' }, { id: 'cape', name: 'Hero cape', price: 10, kind: 'pet' }, { id: 'backpack', name: 'Tiny backpack', price: 12, kind: 'pet' },
@@ -24,7 +28,7 @@ function art() { // drawings become live models
   W.petArt = (size, cls) => W.petSVG(S.pet.species, size, cls, true); wrapFn('charSVG', (pose, size, mood) => quiet ? '' : slotHTML('man', size || 90, size || 90, { who: 'kid', pose: pose === 'sit' ? 'sitfloor' : 'stand', mood: mood || 'happy' })); wrapFn('ownerSVG', size => quiet ? '' : slotHTML('man', size || 76, size || 76, { who: 'owner', pose: 'stand', bust: 1 })); wrapFn('scooterSVG', size => quiet ? '' : slotHTML('scooter', size || 120, Math.round((size || 120) * .72)));
   wrapFn('kitArt', (k, sp) => quiet ? '' : img(kit(k, sp || S.pet.species || 'dog'), 84, 64)); wrapFn('tripPhotoSVG', (k, i, size) => frameImg(photo(TRIP_DESTS[k] ? k : 'trail', i), size || 86)); wrapFn('tripPostcardSVG', (k, size) => `<img class="s3i" src="${postcard(k)}" alt="" style="width:${size || 86}px;height:${size || 86}px">`);
   wrapFn('endSnapScene', () => `<img class="s3best" src="${bestFriends()}" alt="">`); wrapFn('petMoodIn', (sel, cls) => play($(sel), cls)); const lazy = (o, k, f) => { const was = o[k]; let c; Object.defineProperty(o, k, { get: () => c || (c = f() || was), configurable: true, enumerable: true }); };
-  for (const k in LOC) if (LOC_ART[k]) lazy(LOC_ART, k, () => `<img class="s3i loc3" src="${LOC[k]()}" alt="">`); for (const k in ITEM_ICONS) lazy(ITEM_ICONS, k, () => img(icon(k), 44, 44, 'itm')); EXTRA.forEach(c => { if (!COS_LIST.some(x => x.id === c.id)) COS_LIST.push(c); }); COS_LIST.forEach(c => Object.defineProperty(c, 'art', { get: () => cosArt(c.id, S.pet.species), configurable: true })); Object.assign(DECOR_STYLE, { wall_sky: { c1: '#BBD9EC', c2: '#A3C6DD' }, wall_lavender: { c1: '#D3C5EF', c2: '#BEADE2' }, wall_butter: { c1: '#FBE3A0', c2: '#EFD080' }, floor_carpet: { f: '#F0CFC2' }, floor_mint: { f: '#BFE0CF' } }); COS_LIST.sort((a, b) => 0);
+  for (const k in LOC) if (LOC_ART[k]) lazy(LOC_ART, k, () => `<img class="s3i loc3" src="${LOC[k]()}" alt="">`); for (const k in ITEM_ICONS) lazy(ITEM_ICONS, k, () => img(icon(k), 44, 44, 'itm')); [...EXTRA, ...EARNED].forEach(c => { if (!COS_LIST.some(x => x.id === c.id)) COS_LIST.push(c); }); COS_LIST.forEach(c => Object.defineProperty(c, 'art', { get: () => cosArt(c.id, S.pet.species), configurable: true })); Object.assign(DECOR_STYLE, { wall_sky: { c1: '#BBD9EC', c2: '#A3C6DD' }, wall_lavender: { c1: '#D3C5EF', c2: '#BEADE2' }, wall_butter: { c1: '#FBE3A0', c2: '#EFD080' }, floor_carpet: { f: '#F0CFC2' }, floor_mint: { f: '#BFE0CF' } }); COS_LIST.sort((a, b) => 0);
 }
 const frameImg = (u, s) => `<span class="s3photo" style="width:${s}px;height:${s}px"><img src="${u}" alt=""></span>`;
 function flow() {
@@ -54,8 +58,8 @@ function route(id) {
 function start() {
   boot3D($('#app')); const D = W.__S3D; for (const k in D.models) { loadModels(Uint8Array.from(atob(D.models[k]), c => c.charCodeAt(0))); D.models[k] = null; }
   const tap = document.createElement('div'); tap.id = 'city-tap'; $('#screen-city').prepend(tap); E.tick = dt => { tickAudio(dt); flags.rm = !!S.settings.reducedMotion; }; flags.rm = !!S.settings.reducedMotion;
-  document.body.classList.add('three'); art(); flow(); initAudio(D.audio || {}); E.ready = true; W.renderTitle(); route(currentScreen); if (currentScreen === 'home') W.renderHome(); run(); const l = $('#s3load'); if (l) { l.classList.add('off'); setTimeout(() => l.remove(), 500); }
+  document.body.classList.add('three'); art(); flow(); setupMoments(); setupExtras(() => X.home); setupDecor(() => X.home); initAudio(D.audio || {}); E.ready = true; W.renderTitle(); route(currentScreen); if (currentScreen === 'home') W.renderHome(); run(); const l = $('#s3load'); if (l) { l.classList.add('off'); setTimeout(() => l.remove(), 500); }
 }
-W.__3d = { E, X, step, go, snap, play, petStill, snd, audioState };
+W.__3d = { E, X, step, go, snap, play, petStill, snd, audioState, openBond, trick, addBond, goal };
 const ok = (() => { try { const c = document.createElement('canvas'); const g = c.getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return !/[?&]2d\b/.test(location.search); } catch (e) { return false; } })();
 if (ok) requestAnimationFrame(() => setTimeout(() => { try { start(); } catch (e) { console.error('3D view unavailable, using the drawn version', e); document.body.classList.remove('three'); for (const k in O) W[k] = O[k]; const l = $('#s3load'); if (l) l.remove(); try { E.ready = false; E.cv && (E.cv.style.display = 'none'); renderTitle(); } catch (e2) { } } }, 30)); else { const l = $('#s3load'); if (l) l.remove(); }

@@ -24,9 +24,17 @@ All prices, payments, scoring, story text and base game rules come from `index-2
 
 ### Adaptive shifts
 
-`3d/src/difficulty.js` makes the three shifts speed up for players who do well. Clean play raises the level (1 to 5), mistakes lower it, and level 1 is exactly the original difficulty. Each job remembers its level between shifts. Pay limits and story pay are unchanged, the Quick Shift never speeds up, and Settings has a switch to turn it off. The numbers to tune are in `FEEL` at the top of the file.
+`3d/src/difficulty.js` makes the three shifts speed up for players who do well. Clean play raises the level (1 to 5), mistakes lower it, and level 1 is exactly the original difficulty. Each job remembers its level between shifts. Shift pay limits and story pay are unchanged (tips, below, come on top), the Quick Shift never speeds up, and Settings has a switch to turn it off. The numbers to tune are in `FEEL` at the top of the file.
 
 `3d/src/guards.js` holds fixes for rare freezes and timing slips in the original shifts.
+
+### Tips, bond, moments and decorating
+
+These exist in the 3D version only. The 2D fallback keeps their save data but does not show them.
+
+- `extras.js`: tips at levels 4 and 5 (up to $8 a shift, plus the moment bonuses), a prize outfit the first time each job reaches level 5, three daily goals, and the pet bond that unlocks four tricks and two outfits. During the story, tips become bond points instead of cash so the payment plan stays balanced. Bond steps are in `STEPS`, goals in `POOL`; tip rates are `TIP` in `difficulty.js`.
+- `moments.js`: one surprise per shift that only ever adds a bonus. Rocky races for a bone in Park Fetch, Delivery Dash has rain and night rides, and a VIP visits Café Rush. The Quick Shift has none.
+- `decor.js`: drag and turn furniture, and take a framed photo of the room. `floor.js` holds the furniture footprints and the pet's path around them.
 
 Additions beyond the 2D game: 17 extra shop items for the pet and the room, bought with the same wallet as the original ones.
 

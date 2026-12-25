@@ -14,7 +14,7 @@ class Blinker { constructor() { this.t = Math.random() * 3; this.n = 2 + Math.ra
 export class Pet {
   constructor(sp, o = {}) {
     this.sp = sp; this.root = new THREE.Group(); this.bob = new THREE.Group(); this.root.add(this.bob);
-    const g = this.g = make(sp), P = this.p = g.parts; this.bob.add(g); this.info = g.userData.x;
+    const g = this.g = make(o.model || sp), P = this.p = g.parts; this.bob.add(g); this.info = g.userData.x;
     this.time = Math.random() * 9; this.mode = 'idle'; this.w = { walk: 0, sit: 0, sleep: 0, ride: 0 }; this.phase = 0; this.speed = 1; this.act = null; this.blink = new Blinker(); this.look = { yaw: 0, pitch: 0, y: 0, p: 0 }; this.mood = 'happy';
     if (sp !== 'snake') {
       const hip = P.body.userData.rest; this.spine = new THREE.Group(); this.spine.position.copy(hip); g.add(this.spine);
@@ -24,10 +24,10 @@ export class Pet {
     this.setCos(o.cosmetic || null); this.update(0);
   }
   setCos(k) {
-    this.cos = k; const P = this.p, on = { cos_bow: k === 'bow', cos_bandana: k === 'bandana', cos_cap: k === 'outfit', cos_necker: k === 'outfit', cos_shirt: k === 'outfit', cos_flowers: k === 'flowers', cos_party: k === 'partyhat', cos_shades: k === 'shades', cos_cape: k === 'cape', cos_pack: k === 'backpack', collar: !['bandana', 'outfit', 'cape'].includes(k), orange: !['outfit', 'bow', 'flowers', 'partyhat'].includes(k) };
+    this.cos = k; const P = this.p, on = { cos_bow: k === 'bow', cos_bandana: k === 'bandana', cos_cap: k === 'outfit', cos_necker: k === 'outfit', cos_shirt: k === 'outfit', cos_flowers: k === 'flowers', cos_party: k === 'partyhat', cos_shades: k === 'shades', cos_cape: k === 'cape', cos_pack: k === 'backpack', cos_medal: k === 'medal', cos_chef: k === 'chefhat', cos_courier: k === 'couriercap', cos_royal: k === 'crown', cos_wings: k === 'wings', collar: !['bandana', 'outfit', 'cape', 'medal'].includes(k), orange: !['outfit', 'bow', 'flowers', 'partyhat', 'chefhat', 'couriercap', 'crown'].includes(k) };
     for (const n in on) if (P[n]) P[n].visible = on[n]; return this;
   }
-  play(name, dur) { const D = { react: .6, cel: 1.3, chomp: .5, catch: .45, nuzzle: 1.4, play: 1.2, eat: 2.2 }; this.act = { n: name, t: 0, d: dur || D[name] || .8 }; return this; }
+  play(name, dur) { const D = { react: .6, cel: 1.3, chomp: .5, catch: .45, nuzzle: 1.4, play: 1.2, eat: 2.2, twirl: 1.7, dance: 2.8, roll: 1.15, flip: 1.2 }; this.act = { n: name, t: 0, d: dur || D[name] || .8 }; return this; }
   lookAt(yaw, pitch = 0) { this.look.yaw = clamp(yaw, -.9, .9); this.look.pitch = clamp(pitch, -.6, .5); return this; }
   pose(o) { if (o.mode) { this.mode = o.mode; for (const k in this.w) this.w[k] = k === o.mode ? 1 : 0; } if (o.cos) this.setCos(o.cos); if (o.act) { this.play(o.act); this.act.t = (o.at ?? .5) * this.act.d; } this.time = o.time ?? 1; this.phase = o.phase ?? .8; this.update(0); }
   update(dt) {
@@ -35,7 +35,7 @@ export class Pet {
     for (const m in W) W[m] = damp(W[m], this.mode === m ? 1 : 0, 9, dt);
     const L = this.look; L.y = damp(L.y, L.yaw, 6, dt); L.p = damp(L.p, L.pitch, 6, dt);
     const sp = this.sp, slow = sp === 'turtle' ? .75 : sp === 'capybara' ? .85 : 1; this.phase += dt * 11 * this.speed * slow;
-    let hop = 0, spin = 0, tilt = 0, sq = 1, sway = 0, headUp = 0, dip = 0, eyes = this.blink.step(dt), a = this.act, tongue = 1;
+    let hop = 0, spin = 0, tilt = 0, sq = 1, sway = 0, headUp = 0, dip = 0, eyes = this.blink.step(dt), a = this.act, tongue = 1, turnZ = 0, turnX = 0;
     if (a) {
       a.t += dt; const u = clamp(a.t / a.d, 0, 1);
       if (a.n === 'react' || a.n === 'catch') { hop = bump(u) * .16; sq = 1 + .10 * S(u * PI * 2); headUp = bump(u) * .25; }
@@ -51,11 +51,15 @@ export class Pet {
       else if (a.n === 'eat') { const e = ease(clamp(a.t / .3, 0, 1)) * ease(clamp((a.d - a.t) / .35, 0, 1)); headUp = e * ((sp === 'turtle' ? -.62 : -1.02) - .16 * S(a.t * 15)); tilt = e * (sp === 'snake' ? 0 : sp === 'turtle' ? .22 : .66); dip = e * (sp === 'turtle' ? 0 : .055); eyes = Math.min(eyes, 1 - .6 * e); }
       else if (a.n === 'nuzzle') { headUp = .15 * bump(u); sway = S(u * PI * 3) * .06; eyes = Math.min(eyes, .15 + .85 * (1 - bump(u * 1.1))); }
       else if (a.n === 'play') { tilt = .32 * bump(u); hop = Math.abs(S(u * PI * 3)) * .05; }
+      else if (a.n === 'twirl') { const q = ease(u); spin = flags.rm ? 0 : q * PI * 4; hop = Math.abs(S(u * PI * 4)) * .07; sway = bump(u) * .10; sq = 1 + .06 * S(u * PI * 8); headUp = .3 * bump(u); eyes = Math.min(eyes, 1 - .7 * bump(u)); }
+      else if (a.n === 'dance') { const e = ease(clamp(u * 6, 0, 1)) * ease(clamp((1 - u) * 6, 0, 1)), b = a.t * 7.2; sway = S(b) * .20 * e * k; hop = Math.abs(S(b)) * .065 * e; spin = S(b * .5) * .5 * e * k; sq = 1 + S(b * 2) * .06 * e; headUp = (.15 + .22 * S(b * 2)) * e; eyes = Math.min(eyes, 1 - .5 * e); }
+      else if (a.n === 'roll' || a.n === 'flip') { const c = clamp((u - .20) / .60, 0, 1), crouch = bump(u / .22) * (u < .22 ? 1 : 0) + bump((u - .80) / .20) * (u > .80 ? 1 : 0); hop = bump(c) * (flags.rm ? .12 : .52); sq = 1 - .16 * crouch; if (!flags.rm) { const q = (c * c * (3 - 2 * c) * .5 + c * .5) * PI * 2; if (a.n === 'roll') turnZ = q; else turnX = -q; } headUp = .2 * bump(c); }
       if (u >= 1) this.act = null;
     }
     const sl = W.sleep, sit = W.sit, wk = W.walk, rd = W.ride, br = S(t * 1.95) * .5 + .5;
     if (sl > .5) eyes = .08;
-    this.bob.position.y = hop; this.bob.rotation.set(0, spin, sway); this.bob.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
+    const mid = sp === 'snake' ? .24 : sp === 'turtle' ? .28 : .38; // rolls and flips turn around the middle of the body
+    this.bob.position.set(turnZ ? mid * S(turnZ) : 0, hop + (turnZ || turnX ? mid - mid * C(turnZ || turnX) : 0), turnX ? -mid * S(turnX) : 0); this.bob.rotation.set(turnX, spin, sway + turnZ); this.bob.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
     lids(P, eyes, a && (a.n === 'cel' || a.n === 'nuzzle' || a.n === 'react') && sl < .5);
     if (sp === 'snake') { this.snake(t, wk, sl, headUp, k); return; }
     const R = this.rest, H = this.hip, ph = this.phase, bounce = Math.abs(S(ph)) * .022 * wk, low = Math.max(0, H.y - (sp === 'turtle' ? .145 : .165));
@@ -79,8 +83,8 @@ export class Pet {
     const P = this.p, T = this.tube, ph = this.phase; T.shape(t, wk, sl, ph, up, this.look, k);
     const h = T.head; P.head.position.copy(h.p); P.head.rotation.set(-up * .5 + this.look.p + S(t * 1.6) * .03 * k + sl * .1, this.look.y + h.yaw, S(t * 1.1) * .05 * k);
     const f = Math.max(0, S(t * 1.45)); P.tongue.scale.set(1, 1, f > .8 && sl < .5 ? .6 + .6 * S((f - .8) * 5 * PI) : .02); P.tongue.visible = f > .8 && sl < .5;
-    const seat = (n, u) => { if (!P[n].visible) return; T.frame(u, P[n]); };
-    seat('cos_bandana', .945); seat('cos_necker', .945); seat('cos_shirt', .86); seat('cos_cape', .945); seat('cos_pack', .9);
+    const seat = (n, u) => { if (!P[n] || !P[n].visible) return; T.frame(u, P[n]); };
+    seat('cos_bandana', .945); seat('cos_necker', .945); seat('cos_shirt', .86); seat('cos_cape', .945); seat('cos_pack', .9); seat('cos_medal', .945); seat('cos_wings', .9);
   }
 }
 class SnakeTube { // body swept along a curve every frame, painted once

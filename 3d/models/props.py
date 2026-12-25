@@ -1,6 +1,6 @@
 """Everything you can pick up, ride, eat or furnish with."""
 from tk import *
-from pets import flower
+from pets import flower, royal_mesh, bow_mesh
 W1, W2, W3 = '#D8A56E', '#B9824E', '#8F6038'
 def wood(c, k=.10, ax=0, f=46, s=0):
     """painted wood grain running along axis ax"""
@@ -179,6 +179,10 @@ def cafe_items():
     o.append(model('it_tea', ('gloss', tea), floor=None))
     bell = [rcyl(.13, .022, .008, 30, '#5C4A6B'), lathe([(.112, .022), (.115, .03), (.108, .07), (.075, .115), (.02, .13), (0, .13)], 32, '#FFC63A'), ball(.018, '#FFC63A', (0, .142, 0), None, 12, 8)]
     o.append(model('bell', ('metal', bell))); return o
+def specials(): # things that only turn up during a shift's special moment
+    bone = org(U(.014, cap((-.085, 0, 0), (.085, 0, 0), .026), *[sph((sx * .098, sy * .030, 0), .036) for sx in (-1, 1) for sy in (-1, 1)]), paint('#FFF0CC', (sph((.02, .03, .03), .02), '#F3D79B', .02, .6)), 1500, 60)
+    a, b = royal_mesh(1.0)
+    return [model('bone', ('vinyl', bone), floor=None), model('vip_crown', ('metal', a), ('gloss', b), floor=None), model('vip_tie', ('soft', bow_mesh(1.0, '#F6C445', '#D99A26')), floor=None)]
 def papers():
     fl = [rbox((.30, .40, .008), .006, 1, '#FFFDF6'), rbox((.24, .20, .004), .012, 2, '#DDF0E8', (0, .06, .005)), extr([(x * .062, y * .062) for x, y in heart()], .008, .003, '#F28B82', (0, .065, .008)), rbox((.30, .06, .006), .004, 1, '#6C4CF5', (0, .165, .003)), rbox((.18, .010, .003), .001, 1, '#F2A79E', (0, -.085, .005)), rbox((.14, .010, .003), .001, 1, '#d9cfbb', (0, -.115, .005)), rbox((.16, .010, .003), .001, 1, '#d9cfbb', (0, -.142, .005)), paw(.05, '#FFFFFF', (0, .06, .015))]
     tf = [rbox((.30, .40, .008), .006, 1, '#FFFDF6'), rbox((.26, .22, .004), .008, 2, '#BFE1F0', (0, .02, .005)), rbox((.26, .07, .004), .006, 1, '#5FB0BE', (0, -.055, .007)), extr([(-.12, -.03), (-.05, .075), (.0, .0), (.045, .055), (.12, -.03)], .006, .002, '#7C7098', (0, .0, .009)), ball((.024, .024, .004), '#EFC963', (.08, .09, .009), None, 14, 5), rbox((.2, .016, .003), .001, 1, '#6C4CF5', (0, .16, .005)), rbox((.15, .012, .003), .001, 1, '#F28B82', (0, -.13, .005))]
@@ -190,5 +194,5 @@ def finish(out):
     for m in out:
         if m.nodes[0]['parts'] or len(m.nodes) > 1: bake_ao(m, 40, m._bake[1], floor=m._bake[0], strength=.3 if m.name in ('coin', 'golden', 'gate', 'flyer', 'tripflyer', 'phone', 'wallprint', 'frame', 'calendar') else .55 if m.name in ('room', 'shelter', 'cafe') else .85)
     return out
-def build(): return finish([*beds(), *bowls(), *toys(), carrier(), supplies(), scooter(), *pickups(), *cars(), *cafe_items(), *papers()])
+def build(): return finish([*beds(), *bowls(), *toys(), carrier(), supplies(), scooter(), *pickups(), *cars(), *cafe_items(), *specials(), *papers()])
 if __name__ == '__main__': pack(build(), sys.argv[1])
